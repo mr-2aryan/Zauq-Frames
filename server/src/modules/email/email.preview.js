@@ -11,7 +11,7 @@ import { orderEmail } from './orderEmail.js';
  */
 export const emailPreviewRouter = Router();
 
-const STATUSES = ['pending', 'confirmed', 'in_production', 'shipped', 'delivered', 'cancelled'];
+export const STATUSES = ['pending', 'confirmed', 'in_production', 'shipped', 'delivered', 'cancelled'];
 
 async function line(productId, sizeId, mat, quantity) {
   const [product, size, catalog] = await Promise.all([productsService.findBySlug(productId), framesService.findSizeById(sizeId), framesService.getCatalog()]);
@@ -35,7 +35,8 @@ async function line(productId, sizeId, mat, quantity) {
   };
 }
 
-async function sampleOrder(status) {
+/** A made-up order with real pieces and prices, for previews and the admin's test emails. */
+export async function sampleOrder(status) {
   const catalog = await framesService.getCatalog();
   const items = await Promise.all([line('badshahi-mosque', '18x24', 'white', 1), line('eminem', '12x16', 'none', 1)]);
   const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);

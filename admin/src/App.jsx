@@ -24,6 +24,7 @@ const loaders = {
   Subscribers: () => import('./pages/SubscribersPage.jsx'),
   Admins: () => import('./pages/AdminsPage.jsx'),
   Activity: () => import('./pages/ActivityPage.jsx'),
+  Email: () => import('./pages/EmailPage.jsx'),
   Account: () => import('./pages/AccountPage.jsx'),
 };
 const P = Object.fromEntries(Object.entries(loaders).map(([name, load]) => [name, lazy(load)]));
@@ -75,6 +76,7 @@ export function App() {
           <Route path="subscribers" element={<P.Subscribers />} />
           <Route path="admins" element={<P.Admins />} />
           <Route path="activity" element={<P.Activity />} />
+          <Route path="email" element={<P.Email />} />
           <Route path="account" element={<P.Account />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

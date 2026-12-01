@@ -6,6 +6,7 @@ import { activityService, logActivity, recordAdminChanges } from './activity.js'
 import { adminAuth, adminHostOnly, adminLoginSchema, adminPasswordSchema, loadAdmin, requireAdmin } from './admin.auth.js';
 import { catalogueAdmin } from './admin.catalogue.js';
 import { dashboardAdmin } from './admin.dashboard.js';
+import { emailAdmin } from './admin.email.js';
 import { ordersAdmin } from './admin.orders.js';
 import { peopleAdmin } from './admin.people.js';
 
@@ -36,6 +37,7 @@ adminRouter.post('/auth/password', validateBody(adminPasswordSchema), adminAuth.
 
 adminRouter.use('/dashboard', dashboardAdmin);
 adminRouter.use('/orders', ordersAdmin);
+adminRouter.use('/email', emailAdmin);
 adminRouter.use(catalogueAdmin);
 adminRouter.use(peopleAdmin);
 

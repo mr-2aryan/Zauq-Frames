@@ -1,5 +1,6 @@
 import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import CollectionsBookmarkOutlinedIcon from '@mui/icons-material/CollectionsBookmarkOutlined';
+import ForwardToInboxOutlinedIcon from '@mui/icons-material/ForwardToInboxOutlined';
 import HistoryIcon from '@mui/icons-material/History';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import MailOutlineIcon from '@mui/icons-material/MailOutlined';
@@ -47,6 +48,10 @@ export const NAV = [
       { path: '/admins', label: 'Admins', icon: AdminPanelSettingsOutlinedIcon, keywords: 'team users access' },
       { path: '/activity', label: 'Activity log', icon: HistoryIcon, keywords: 'audit history log' },
     ],
+  },
+  {
+    group: 'Settings',
+    items: [{ path: '/email', label: 'Email', icon: ForwardToInboxOutlinedIcon, keywords: 'smtp mail order emails notifications test' }],
   },
 ];
 
