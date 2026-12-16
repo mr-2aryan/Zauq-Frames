@@ -3,6 +3,7 @@ import { env } from '../../config/env.js';
 import { HttpError } from '../../utils/HttpError.js';
 import { framesService } from '../frames/frames.service.js';
 import { productsService } from '../products/products.service.js';
+import { newOrderEmail } from './newOrderEmail.js';
 import { orderEmail } from './orderEmail.js';
 
 /**
@@ -57,18 +58,31 @@ export async function sampleOrder(status) {
   };
 }
 
+/** The studio's new-order alert, filled in with the sample order. */
+export async function sampleAlert(publicUrl = env.publicUrl) {
+  const order = await sampleOrder('pending');
+  const customer = { ...order.customer, notes: 'Please call after 5 pm. It is a gift, so no price slip in the box.' };
+  return newOrderEmail({ ...order, createdAt: new Date().toISOString(), customer }, { publicUrl, adminUrl: env.adminUrl });
+}
+
 // The email is a full page that loads the site's images and Google Fonts.
 const PREVIEW_CSP = "default-src 'none'; img-src http: https: data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com";
 
 emailPreviewRouter.get('/', (req, res) => {
   res.set('Content-Security-Policy', PREVIEW_CSP);
   res.type('html').send(
-    `<!doctype html><meta charset="utf-8"><title>Order emails</title><body style="font-family:system-ui;padding:32px;background:#f4f3ee"><h1>Order emails</h1><ul style="line-height:2">${STATUSES.map((status) => `<li><a href="./emails/${status}${req.query.site ? `?site=${encodeURIComponent(siteFor(req))}` : ''}">${status}</a></li>`).join('')}</ul></body>`,
+    `<!doctype html><meta charset="utf-8"><title>Order emails</title><body style="font-family:system-ui;padding:32px;background:#f4f3ee"><h1>Order emails</h1><ul style="line-height:2">${[...STATUSES, 'new-order-alert'].map((status) => `<li><a href="./emails/${status}${req.query.site ? `?site=${encodeURIComponent(siteFor(req))}` : ''}">${status}</a></li>`).join('')}</ul></body>`,
   );
 });
 
 /** `?site=http://localhost:5174` shows the images from another local copy of the site. */
 const siteFor = (req) => (/^http:\/\/localhost:\d{2,5}$/.test(String(req.query.site ?? '')) ? req.query.site : env.publicUrl);
+
+emailPreviewRouter.get('/new-order-alert', async (req, res) => {
+  const { html } = await sampleAlert(siteFor(req));
+  res.set('Content-Security-Policy', PREVIEW_CSP);
+  res.type('html').send(html);
+});
 
 emailPreviewRouter.get('/:status', async (req, res) => {
   if (!STATUSES.includes(req.params.status)) throw HttpError.notFound('No such email.');

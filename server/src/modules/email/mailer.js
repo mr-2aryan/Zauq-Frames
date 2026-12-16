@@ -65,11 +65,12 @@ let warned = false;
  * Sends one email. Without SMTP it is written to server/outbox/ as an .html
  * file you can open in a browser (in development), so templates can be checked
  * without sending anything.
- * @param {{ to: string, subject: string, html: string, text: string, tag: string }} message
+ * `replyTo` is for emails to the studio (reply goes to the customer), which also skip the studio's own copy.
+ * @param {{ to: string, subject: string, html: string, text: string, tag: string, replyTo?: string, copy?: boolean }} message
  */
-export async function sendMail({ to, subject, html, text, tag }) {
+export async function sendMail({ to, subject, html, text, tag, replyTo = env.mail.replyTo, copy = true }) {
   if (transport) {
-    await transport.sendMail({ from: env.mail.from, replyTo: env.mail.replyTo, to, ...(env.mail.bcc ? { bcc: env.mail.bcc } : {}), subject, html, text });
+    await transport.sendMail({ from: env.mail.from, replyTo, to, ...(copy && env.mail.bcc ? { bcc: env.mail.bcc } : {}), subject, html, text });
     return { sent: true };
   }
   if (env.isProduction) {

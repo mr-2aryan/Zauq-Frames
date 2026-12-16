@@ -11,7 +11,7 @@
  * so nothing ever starts hidden.
  */
 
-const SITE = {
+export const SITE = {
   name: 'Zauq Frames',
   phoneDisplay: '0323 5992853',
   whatsapp: 'https://wa.me/923235992853',
@@ -21,7 +21,7 @@ const SITE = {
   shippingTime: '3–4 days',
 };
 
-const C = {
+export const C = {
   page: '#f4f3ee',
   card: '#ffffff',
   hero: '#1d2211',
@@ -35,8 +35,8 @@ const C = {
   terracotta: '#c8643b',
 };
 
-const FONT = "'Urbanist', 'Helvetica Neue', Helvetica, Arial, sans-serif";
-const DISPLAY = "'Bricolage Grotesque', 'Helvetica Neue', Helvetica, Arial, sans-serif";
+export const FONT = "'Urbanist', 'Helvetica Neue', Helvetica, Arial, sans-serif";
+export const DISPLAY = "'Bricolage Grotesque', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 /** The steps, as the shop names them (see the client's ORDER_STEPS). */
 const STEPS = [
@@ -87,7 +87,7 @@ const COPY = {
   },
 };
 
-const esc = (value) =>
+export const esc = (value) =>
   String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -95,19 +95,19 @@ const esc = (value) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-const rs = (amount) => `Rs ${Number(amount).toLocaleString('en-PK')}`;
+export const rs = (amount) => `Rs ${Number(amount).toLocaleString('en-PK')}`;
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' });
 const longDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Karachi' });
-const absolute = (base, url) => (!url ? '' : /^https?:\/\//.test(url) ? url : `${base}${url.startsWith('/') ? '' : '/'}${url}`);
+export const absolute = (base, url) => (!url ? '' : /^https?:\/\//.test(url) ? url : `${base}${url.startsWith('/') ? '' : '/'}${url}`);
 
 /** An item's picture to show inside a frame: the flat artwork, the customer's photo, or (older orders) the shop image. */
-const pictureOf = (item) => item.art ?? item.photoUrl ?? item.image;
+export const pictureOf = (item) => item.art ?? item.photoUrl ?? item.image;
 
 /** The first item with a picture, for the hero. */
 const heroImage = (order) => order.items.find((item) => pictureOf(item));
 
 /** An item's picture in its frame: black moulding, and the white mat if chosen. */
-function framed(src, { width, orientation, mat }) {
+export function framed(src, { width, orientation, mat }) {
   const height = Math.round(orientation === 'landscape' ? width * 0.75 : width * 1.25);
   const matPad = mat === 'white' ? Math.max(6, Math.round(width * 0.09)) : 0;
   const inner = width - matPad * 2;
@@ -118,10 +118,71 @@ function framed(src, { width, orientation, mat }) {
 const button = (href, label, { solid = true } = {}) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-table;margin:6px;"><tr><td style="border-radius:999px;background:${solid ? C.olive : '#ffffff'};${solid ? '' : `border:2px solid ${C.olive};`}"><a href="${esc(href)}" class="btn" style="display:inline-block;padding:${solid ? '15px 30px' : '13px 28px'};font-family:${FONT};font-size:15px;font-weight:800;color:${solid ? '#ffffff' : C.olive};text-decoration:none;border-radius:999px;">${label}</a></td></tr></table>`;
 
-const card = (inner, { pad = '28px 28px', cls = 'rise d2' } = {}) =>
+export const card = (inner, { pad = '28px 28px', cls = 'rise d2' } = {}) =>
   `<tr><td style="padding-top:16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="${cls}" style="background:${C.card};border-radius:24px;border:1px solid ${C.line};"><tr><td class="pad" style="padding:${pad};">${inner}</td></tr></table></td></tr>`;
 
-const heading = (text) => `<p style="margin:0 0 16px;font-family:${FONT};font-size:12px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:${C.olive};">${text}</p>`;
+export const heading = (text) => `<p style="margin:0 0 16px;font-family:${FONT};font-size:12px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:${C.olive};">${text}</p>`;
+
+/**
+ * The page around an email's content: the fonts, the movement, the preview line
+ * the inbox shows, and the ZAUQ wordmark. `rows` are table rows; `css` adds styles.
+ */
+export function emailPage({ subject, preheader, rows, css = '' }) {
+  return `<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>${esc(subject)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 0; background: ${C.page}; -webkit-text-size-adjust: 100%; }
+  a { color: ${C.olive}; }
+  @media (max-width: 620px) {
+    .wrap { width: 100% !important; }
+    .pad-lg { padding: 32px 22px 28px !important; }
+    .pad { padding: 22px 18px !important; }
+    .h1 { font-size: 32px !important; }
+    .wall td { padding: 24px 22px 28px !important; }
+  }
+  /* The movement, where the email app plays it (never needed to read the email). */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .d2 { animation-delay: 0.15s; }
+    .d3 { animation-delay: 0.3s; }
+    .d4 { animation-delay: 0.45s; }
+    .d5 { animation-delay: 0.6s; }
+    .shimmer { background-image: linear-gradient(90deg, #9a7425 0%, ${C.gold} 35%, #fff1c2 50%, ${C.gold} 65%, #9a7425 100%) !important; background-size: 220% 100% !important; animation: shimmer 2.8s linear infinite; }
+    .hang { transform-origin: 50% -16px; animation: hang 5s ease-in-out infinite; }
+    .pulse { animation: pulse 1.8s ease-out infinite; }
+    .btn { transition: transform 0.2s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+    @keyframes hang { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(159, 194, 90, 0.7); } 70%, 100% { box-shadow: 0 0 0 9px rgba(159, 194, 90, 0); } }
+  }
+${css}</style>
+</head>
+<body style="margin:0;padding:0;background:${C.page};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(preheader)}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.page};">
+  <tr><td align="center" style="padding:28px 12px 36px;">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="wrap" style="width:600px;max-width:600px;">
+      <tr><td align="center" style="padding:0 0 18px;">
+        <p style="margin:0;font-family:${DISPLAY};font-size:26px;font-weight:800;letter-spacing:0.3em;color:${C.ink};">ZAUQ</p>
+        <p style="margin:2px 0 0;font-family:${FONT};font-size:9px;font-weight:800;letter-spacing:0.42em;color:${C.ink};">PREMIUM FRAMES</p>
+      </td></tr>
+      ${rows}
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>`;
+}
 
 /**
  * The email for an order at its current status.
@@ -249,65 +310,7 @@ export function orderEmail(order, { publicUrl }) {
       You’re receiving this because you ordered from <a href="${esc(publicUrl)}" style="color:#8d9083;">${esc(publicUrl.replace(/^https?:\/\//, ''))}</a>.
     </td></tr>`;
 
-  const html = `<!doctype html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="x-apple-disable-message-reformatting">
-<meta name="color-scheme" content="light only">
-<meta name="supported-color-schemes" content="light only">
-<title>${esc(subject)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  body { margin: 0; padding: 0; background: ${C.page}; -webkit-text-size-adjust: 100%; }
-  a { color: ${C.olive}; }
-  @media (max-width: 620px) {
-    .wrap { width: 100% !important; }
-    .pad-lg { padding: 32px 22px 28px !important; }
-    .pad { padding: 22px 18px !important; }
-    .h1 { font-size: 32px !important; }
-    .wall td { padding: 24px 22px 28px !important; }
-  }
-  /* The movement, where the email app plays it (never needed to read the email). */
-  @media screen and (prefers-reduced-motion: no-preference) {
-    .rise { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-    .d2 { animation-delay: 0.15s; }
-    .d3 { animation-delay: 0.3s; }
-    .d4 { animation-delay: 0.45s; }
-    .d5 { animation-delay: 0.6s; }
-    .shimmer { background-image: linear-gradient(90deg, #9a7425 0%, ${C.gold} 35%, #fff1c2 50%, ${C.gold} 65%, #9a7425 100%) !important; background-size: 220% 100% !important; animation: shimmer 2.8s linear infinite; }
-    .hang { transform-origin: 50% -16px; animation: hang 5s ease-in-out infinite; }
-    .pulse { animation: pulse 1.8s ease-out infinite; }
-    .btn { transition: transform 0.2s ease; }
-    .btn:hover { transform: translateY(-2px); }
-    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-    @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
-    @keyframes hang { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
-    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(159, 194, 90, 0.7); } 70%, 100% { box-shadow: 0 0 0 9px rgba(159, 194, 90, 0); } }
-  }
-</style>
-</head>
-<body style="margin:0;padding:0;background:${C.page};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(copy.preheader)}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.page};">
-  <tr><td align="center" style="padding:28px 12px 36px;">
-    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="wrap" style="width:600px;max-width:600px;">
-      <tr><td align="center" style="padding:0 0 18px;">
-        <p style="margin:0;font-family:${DISPLAY};font-size:26px;font-weight:800;letter-spacing:0.3em;color:${C.ink};">ZAUQ</p>
-        <p style="margin:2px 0 0;font-family:${FONT};font-size:9px;font-weight:800;letter-spacing:0.42em;color:${C.ink};">PREMIUM FRAMES</p>
-      </td></tr>
-      ${heroCard}
-      ${progress}
-      ${summary}
-      ${delivery}
-      ${actions}
-      ${footer}
-    </table>
-  </td></tr>
-</table>
-</body>
-</html>`;
+  const html = emailPage({ subject, preheader: copy.preheader, rows: [heroCard, progress, summary, delivery, actions, footer].join('\n      ') });
 
   const text = [
     `${copy.title(String(order.customer?.name ?? '').trim().split(/\s+/)[0] || 'there')}`,

@@ -1,14 +1,15 @@
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import ForwardToInboxOutlinedIcon from '@mui/icons-material/ForwardToInboxOutlined';
+import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import WifiTetheringOutlinedIcon from '@mui/icons-material/WifiTetheringOutlined';
-import { Alert, Box, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Collapse, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useAuth } from '../auth.jsx';
 import { Loader, PageHeader, Section } from '../components/ui.jsx';
 import { color, font, radius } from '../design/tokens.js';
 import { api, ApiError } from '../lib/api.js';
 import { ORDER_STATUS } from '../lib/format.js';
-import { useData } from '../lib/hooks.jsx';
+import { useData, useUi } from '../lib/hooks.jsx';
 
 /** The lines to add to server/.env, shown as an example (a Gmail account with an App Password). */
 const ENV_EXAMPLE = `SMTP_HOST=smtp.gmail.com
@@ -53,6 +54,101 @@ function Row({ label, children, warn }) {
         {children}
       </Typography>
     </Box>
+  );
+}
+
+/** Splits what was typed (commas, spaces or new lines) into email addresses. */
+const toList = (text) => text.split(/[\s,;]+/).filter(Boolean);
+
+/** Who in the studio is emailed the moment an order comes in. */
+function OrderAlerts({ alerts, configured }) {
+  const { admin } = useAuth();
+  const { notify } = useUi();
+  const [saved, setSaved] = useState(alerts);
+  const [enabled, setEnabled] = useState(alerts.enabled);
+  const [to, setTo] = useState(alerts.recipients.join(', '));
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState('');
+  const changed = enabled !== saved.enabled || toList(to).join() !== saved.recipients.join();
+
+  const save = async (event) => {
+    event.preventDefault();
+    setBusy('save');
+    setError('');
+    try {
+      const next = await api('/email/alerts', { method: 'PUT', body: { enabled, recipients: toList(to) } });
+      setSaved(next);
+      setTo(next.recipients.join(', '));
+      notify(next.enabled ? `New orders will be emailed to ${next.recipients.join(', ')}.` : 'New-order emails are off.');
+    } catch (problem) {
+      setError((problem instanceof ApiError && Object.values(problem.fields)[0]) || problem.message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const sendSample = async () => {
+    setBusy('sample');
+    try {
+      const recipient = saved.recipients[0] ?? admin?.email;
+      await api('/email/test', { method: 'POST', body: { to: recipient, status: 'new_order_alert' } });
+      notify(`Sample sent to ${recipient}. It can take a minute to arrive.`);
+    } catch (problem) {
+      notify(problem.message, 'error');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  return (
+    <Section
+      sx={{ mb: 3 }}
+      title="New order alerts"
+      subtitle="An email to you the moment someone orders: what to make, where it goes, and buttons to open the order, WhatsApp or call."
+      action={
+        <FormControlLabel
+          sx={{ mr: 0, ml: 0.5, flex: 'none' }}
+          control={<Switch checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />}
+          label={<Typography component="span" variant="body2" sx={{ fontWeight: 700 }}>{enabled ? 'On' : 'Off'}</Typography>}
+        />
+      }
+    >
+      <Box component="form" onSubmit={save} noValidate>
+        <Collapse in={enabled}>
+          <TextField
+            label="Send alerts to"
+            value={to}
+            onChange={(event) => {
+              setTo(event.target.value);
+              setError('');
+            }}
+            error={Boolean(error)}
+            helperText={error || 'For more than one person, separate the addresses with a comma (up to 5).'}
+            fullWidth
+            sx={{ mt: 0.75, mb: 2 }}
+            slotProps={{ htmlInput: { inputMode: 'email', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false } }}
+          />
+        </Collapse>
+        {!enabled && error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ alignItems: { sm: 'center' } }}>
+          <Button type="submit" variant="contained" disabled={!changed || Boolean(busy)}>
+            {busy === 'save' ? 'Saving…' : 'Save'}
+          </Button>
+          <Button variant="outlined" startIcon={<NotificationsActiveOutlinedIcon />} onClick={sendSample} disabled={!configured || changed || !saved.enabled || Boolean(busy)}>
+            {busy === 'sample' ? 'Sending…' : 'Send me a sample'}
+          </Button>
+          {!configured && (
+            <Typography variant="body2" color="text.secondary">
+              Alerts start once the mail server below is set up.
+            </Typography>
+          )}
+        </Stack>
+      </Box>
+    </Section>
   );
 }
 
@@ -105,6 +201,8 @@ function EmailSettings({ settings }) {
 
   return (
     <>
+      <OrderAlerts alerts={settings.alerts} configured={configured} />
+
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.15fr) minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
         <Section
           title="Mail server"
@@ -218,7 +316,7 @@ export default function EmailPage() {
   const query = useData('/email');
   return (
     <>
-      <PageHeader title="Email" subtitle="Order emails go to customers through your SMTP mail server: when an order is placed, and each time you change its status." />
+      <PageHeader title="Email" subtitle="Customers are emailed when they order and each time you change its status. You’re emailed the moment an order comes in." />
       <Loader query={query} label="Loading the email settings…">
         {(settings) => <EmailSettings settings={settings} />}
       </Loader>

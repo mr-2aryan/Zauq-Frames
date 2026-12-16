@@ -49,6 +49,8 @@ export const env = Object.freeze({
     replyTo: process.env.MAIL_REPLY_TO?.trim() || 'zauqframes.store@gmail.com',
     /** Optional: the studio's own address, to get a copy of every order email. */
     bcc: process.env.MAIL_BCC?.trim() ?? '',
+    /** Where new-order alerts go until the admin's Email page says otherwise: ORDER_ALERT_TO, else the reply address. */
+    alertTo: (process.env.ORDER_ALERT_TO?.trim() || process.env.MAIL_REPLY_TO?.trim() || 'zauqframes.store@gmail.com').replace(/^.*<([^>]+)>$/, '$1'),
   }),
   outboxDir: path.resolve(SERVER_ROOT, 'outbox'),
   /**
@@ -58,6 +60,8 @@ export const env = Object.freeze({
   storageDir: path.resolve(SERVER_ROOT, process.env.STORAGE_DIR ?? 'storage'),
   /** The admin's own address (e.g. admin.zauqframes.com): the admin API answers only there. Empty = anywhere (development). */
   adminHost: process.env.ADMIN_HOST?.trim().toLowerCase() ?? '',
+  /** The admin's web address, for the links in new-order alerts. */
+  adminUrl: process.env.ADMIN_HOST?.trim() ? `https://${process.env.ADMIN_HOST.trim().toLowerCase()}` : nodeEnv === 'production' ? 'https://admin.zauqframes.com' : 'http://localhost:5175',
   /** Secret that signs the admin activity log so entries can't be altered unnoticed. Set a long random value. */
   adminLogKey: process.env.ADMIN_LOG_KEY ?? '',
 });

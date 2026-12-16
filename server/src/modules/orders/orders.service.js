@@ -101,6 +101,8 @@ export const ordersService = {
 
     // The "thank you" email — sent in the background, so it never holds up (or fails) the order.
     void emailService.sendOrderUpdate(order);
+    // And the studio's alert that an order has come in.
+    void emailService.sendNewOrderAlert(order);
     return toPublicOrder(order);
   },
 
