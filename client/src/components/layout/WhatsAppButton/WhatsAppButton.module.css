@@ -36,6 +36,11 @@
     visibility 0s 0.3s;
 }
 
+/* On the first load it is away from the start, not seen leaving. */
+:global(html[data-instant][data-story]) .button {
+  transition: none;
+}
+
 .button:hover {
   background: var(--color-primary-hover);
   color: #ffffff;

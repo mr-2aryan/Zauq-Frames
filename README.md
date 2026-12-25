@@ -6,21 +6,23 @@ Storefront for **Zauq Premium Frames**: curated and custom wall frames, made in 
 | --- | --- |
 | `client/` | React 19, Vite 8, React Router 8, CSS Modules |
 | `server/` | Node.js, Express 5, Multer (uploads), Zod (validation) |
-| Database | Not chosen yet. Data lives in memory behind repository modules (see below). |
+| `admin/` | Studio admin panel: React 19, Vite 8, MUI 9 |
+| Database | PostgreSQL (see [Database](#database)). Without `DATABASE_URL`, data is kept in memory, in development only |
 
 Requires **Node.js 22.22 or newer**.
 
 ## Getting started
 
 ```bash
-npm install      # installs root, client and server (npm workspaces)
-npm run dev      # starts the API and the website together
+npm install      # installs root, client, admin and server (npm workspaces)
+npm run dev      # starts the API, the website and the admin together
 ```
 
 - Website: http://localhost:5173
+- Admin: http://localhost:5175 (create a sign-in with `npm run create-admin -w server`)
 - API: http://localhost:5000/api/health
 
-In development, Vite proxies `/api` and `/uploads` to the Express server, so the client always calls relative URLs.
+In development, Vite proxies `/api`, `/img`, `/media` and `/uploads` to the Express server, so the client always calls relative URLs.
 
 ## Pages
 
@@ -33,29 +35,32 @@ The site uses the **Olive Market** design (concept D): olive `#3E4A1F`, Urbanist
 | `/products/:slug` | Product: gallery, size picker (one price for every size), add to cart / buy now, details tabs, related pieces |
 | `/custom-frames` | Photo upload, live framed preview with drag-to-crop, size and orientation |
 | `/cart` | Cart, order summary and checkout (places a real order via the API) |
-| Other links | "Coming soon" placeholders: see `UPCOMING_PAGES` in `client/src/config/routes.js` |
+| Other pages | Sizes, blog, about, craftsmanship, contact, account, help and legal pages: all paths are in `client/src/config/routes.js` |
 
 ## Products, prices and the promotion
 
-- **Products and collections:** edit `server/src/modules/products/products.catalog.js`. Each piece has a name, description, collection and images (stored in `client/public/images/products/`). Set `featured: true` to show it on the home page, and `badge` (e.g. `'New'`) to label its card.
-- **Prices:** edit `FRAME_SIZES` in `server/src/modules/frames/frames.catalog.js`. Every shop piece and every custom frame comes in all seven sizes; `salePrice` is what customers pay for that size (Rs 1,200 / 1,500 / 2,000 / 2,200 / 2,500 / 4,000 / 8,500) and the struck-through list price is worked out from it.
-- **Promotion:** `PROMOTION.percentOff` in the same file (currently 15). It is applied everywhere: product cards, the top bar, the cart and the server's order totals. Set it to `0` to switch it off.
+These live in the database and are edited in the **admin**, not in the code:
+
+- **Products and collections:** the admin's Products and Collections pages.
+- **Prices, delivery fee and promotion:** the admin's Sizes & prices page. Every shop piece and every custom frame comes in all seven sizes; the sale price is what customers pay, and the struck-through list price is worked out from it. The promotion applies everywhere: product cards, the top bar, the cart and the server's order totals.
+
+`products.catalog.js` and `frames.catalog.js` in `server/src/modules/` only fill an empty database on its first run. Changing them later doesn't change the shop. To add a size to a database that is already in use, add a step to `server/src/db/migrations.js`.
 
 ## Scripts (run from the project root)
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | API (auto-restarts on change) and Vite dev server |
+| `npm run dev` | API (auto-restarts on change) and the Vite dev servers for the shop and the admin |
 | `npm run dev:client` / `npm run dev:server` | Start only one side |
-| `npm run build` | Production build of the client into `client/dist` |
+| `npm run build` | Production builds of the shop (`client/dist`) and the admin (`admin/dist`) |
 | `npm start` | Start the API. With `NODE_ENV=production` it also serves `client/dist` |
 | `npm run lint` | Lint the client with oxlint |
 
 ## Environment
 
-Both apps work with no `.env` file. To override defaults, copy the example files:
+Everything runs in development with no `.env` file. To use a database or override defaults, copy the example files:
 
-- `server/.env.example` → `server/.env` (port, CORS origin, upload folder and size limit)
+- `server/.env.example` → `server/.env` (port, `DATABASE_URL`, email settings, upload folder and size limit). Never commit the real `.env`
 - `client/.env.example` → `client/.env.local` (dev proxy target, optional external API URL)
 
 ## Project structure
@@ -87,7 +92,8 @@ server/src/
   config/env.js       Environment configuration
   modules/<feature>/  routes → controller → service → repository, plus a Zod schema
   middleware/         Validation, 404 and error handlers
-  lib/                createMemoryRepository (temporary persistence)
+  db/                 Connection, numbered migrations and the first-run data
+  lib/                createRepository: PostgreSQL, or memory when there is no DATABASE_URL
 ```
 
 ### Conventions
@@ -129,21 +135,18 @@ After editing the HTML, rebuild with:
 node catalogue/build-pdf.mjs   # needs Edge or Chrome installed, and internet for Google Fonts
 ```
 
-## Adding a database later
+## Database
 
-Persistence is isolated in repository modules:
+The API uses **PostgreSQL**. Set `DATABASE_URL` in `server/.env`:
 
-- `server/src/modules/orders/orders.repository.js`
-- `server/src/modules/newsletter/newsletter.repository.js`
-- `server/src/modules/frames/frames.catalog.js` (static catalogue, read only by `frames.service.js`)
-- `server/src/modules/products/products.catalog.js` (static catalogue, read only by `products.service.js`)
+- On start-up the API creates its tables and runs any new step in `server/src/db/migrations.js`. Each step runs once. Never edit a step that has run; add a new one.
+- An empty database is filled with the starting products, collections, prices and blog posts.
+- Without `DATABASE_URL`, data is kept in memory and lost on restart. This is for development only: in production the API won't start without a database.
 
-Replace each with a DB-backed version that exposes the same async methods (`create`, `findById`, `findOne`, `findAll`, `update`). Services and controllers won't need to change.
+Services reach the data through repository modules (`*.repository.js`), made by `server/src/lib/createRepository.js`. Uploaded photos and artwork are files on the server, never in the database.
 
 ## Adding a page
 
-Pages linked from the header and footer currently show a "Coming soon" placeholder (listed in `client/src/config/routes.js` → `UPCOMING_PAGES`). To build one:
-
 1. Create the page in `client/src/pages/` (and a `features/<name>/` folder if it has several sections).
-2. Remove its entry from `UPCOMING_PAGES`.
+2. Add its path to `client/src/config/routes.js`.
 3. Add a route for it in `client/src/app/router.jsx`.

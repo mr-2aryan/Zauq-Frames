@@ -72,7 +72,15 @@ export function initMotion({ instant = false } = {}) {
   if (instant) {
     instantUntil = performance.now() + INSTANT_MS;
     root.toggleAttribute('data-instant', true);
-    window.setTimeout(() => root.toggleAttribute('data-instant', false), INSTANT_MS);
+    window.setTimeout(() => {
+      // Whatever shows already stays, also at the very bottom edge, which the observer below leaves for later.
+      document.querySelectorAll(REVEAL_SELECTOR).forEach((element) => {
+        if (element.getBoundingClientRect().top >= window.innerHeight) return;
+        element.style.animation = 'none';
+        element.setAttribute('data-revealed', '');
+      });
+      root.toggleAttribute('data-instant', false);
+    }, INSTANT_MS);
   }
   initImageFade(root);
   if ('IntersectionObserver' in window) initReveal(root);

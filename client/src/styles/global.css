@@ -130,8 +130,11 @@ textarea {
 
 /* ---------- Motion (see utils/motion.js) ---------- */
 
+/* While `data-instant` is set, the page is taking the place of the server's plain one:
+   nothing that was already there fades in, so the rules that hide things wait. */
+
 /* Images fade in once loaded instead of popping in. */
-.image-fade img:not([data-loaded]) {
+.image-fade:not([data-instant]) img:not([data-loaded]) {
   opacity: 0;
 }
 
@@ -139,14 +142,8 @@ textarea {
   animation: fade-in 0.5s ease backwards;
 }
 
-/* The page is taking the place of the server's plain one: no fading in what was already there. */
-html[data-instant] [data-reveal],
-html[data-instant] img {
-  opacity: 1;
-}
-
 /* Scroll reveal: [data-reveal] elements animate in the first time they scroll into view. */
-.reveal-ready [data-reveal]:not([data-revealed]) {
+.reveal-ready:not([data-instant]) [data-reveal]:not([data-revealed]) {
   opacity: 0;
 }
 

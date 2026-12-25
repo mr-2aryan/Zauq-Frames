@@ -52,6 +52,9 @@ function sizedPieces() {
 const startsInstantly = () => document.documentElement.hasAttribute('data-instant');
 const startsStill = () => startsInstantly() || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Whether the story fills the screen; the WhatsApp button waits until it doesn't (its CSS reads `data-story`). */
+const storyOnScreen = (rect) => rect.top < window.innerHeight && rect.bottom > window.innerHeight - 24;
+
 const COUNT_UP_MS = 800;
 
 /**
@@ -303,6 +306,11 @@ export function Experience({ collections }) {
     };
   }, [immersive, navigate, pieces]);
 
+  // From the first paint, so the WhatsApp button doesn't show for an instant (the effect below keeps this up to date).
+  useLayoutEffect(() => {
+    if (immersive && storyOnScreen(wrapperRef.current.getBoundingClientRect())) document.documentElement.toggleAttribute('data-story', true);
+  }, [immersive]);
+
   // One loop: read the scroll position, ease it, move the text layers and draw the scene.
   useEffect(() => {
     if (!immersive) return undefined;
@@ -344,7 +352,6 @@ export function Experience({ collections }) {
       inStory = value;
       document.documentElement.toggleAttribute('data-story', value);
     };
-    const storyOnScreen = (rect) => rect.top < window.innerHeight && rect.bottom > window.innerHeight - 24;
     setInStory(storyOnScreen(wrapper.getBoundingClientRect()));
     let live = false;
 
