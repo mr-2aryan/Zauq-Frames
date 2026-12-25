@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Img } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import styles from './ProductGallery.module.css';
 
@@ -13,7 +14,7 @@ export function ProductGallery({ images, name, orientation = 'portrait' }) {
   return (
     <div className={cn(styles.gallery, orientation === 'landscape' && styles.landscape)}>
       <div className={styles.main}>
-        <img src={current} alt={`${name} — image ${active + 1} of ${images.length}`} className={styles.image} />
+        <Img src={current} sizes="(max-width: 860px) 100vw, 650px" loading="eager" fetchPriority="high" alt={`${name} — image ${active + 1} of ${images.length}`} className={styles.image} />
       </div>
       {images.length > 1 && (
         <div className={styles.thumbs} role="group" aria-label="Product images">
@@ -26,7 +27,7 @@ export function ProductGallery({ images, name, orientation = 'portrait' }) {
               aria-pressed={index === active}
               onClick={() => setActive(index)}
             >
-              <img src={image} alt="" className={styles.image} />
+              <Img src={image} sizes="110px" alt="" className={styles.image} />
             </button>
           ))}
         </div>

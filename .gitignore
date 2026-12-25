@@ -33,3 +33,9 @@ Thumbs.db
 
 # Python caches (server/scripts)
 __pycache__/
+
+# Resized pictures made by the server (server/.cache)
+server/.cache/
+
+# Knowledge graph of the project (graphify)
+graphify-out/

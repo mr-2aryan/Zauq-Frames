@@ -1,7 +1,7 @@
 import { ViewTransition } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { TrustStrip } from '@/components/common';
-import { Footer, Header, WhatsAppButton } from '@/components/layout';
+import { Footer, Header, NavProgress, WhatsAppButton } from '@/components/layout';
 import { useScrollToHash } from '@/hooks/useScrollToHash';
 import styles from './MainLayout.module.css';
 
@@ -14,6 +14,7 @@ export function MainLayout() {
       <a href="#main-content" className={styles.skipLink}>
         Skip to content
       </a>
+      <NavProgress />
       <Header />
       {/* React Router navigates inside a React Transition, so page changes animate (styles in global.css). */}
       <ViewTransition update="page">

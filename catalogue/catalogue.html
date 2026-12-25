@@ -151,6 +151,7 @@ strong { font-weight: 700; color: var(--ink); }
 .ptable th { background: var(--olive); color: var(--white); font-weight: 700; font-size: 6.8pt; letter-spacing: .14em; text-transform: uppercase; text-align: left; padding: 2.6mm 3.5mm; }
 .ptable td { padding: 2.7mm 3.5mm; font-size: 8.6pt; border-bottom: .25mm solid var(--line); }
 .ptable tr:nth-child(even) td { background: var(--cream); }
+.ptable.tight td { padding-top: 2.15mm; padding-bottom: 2.15mm; }
 .ptable .sz { font-weight: 800; color: var(--ink); font-size: 10pt; }
 .ptable .price { font-weight: 800; color: var(--olive); font-size: 11pt; text-align: right; white-space: nowrap; }
 .ptable th:last-child { text-align: right; }
@@ -472,7 +473,7 @@ strong { font-weight: 700; color: var(--ink); }
     <div class="olive-panel" style="display:grid;grid-template-columns:repeat(4,1fr);column-gap:5mm;padding:6mm">
       <div class="feat"><span class="icon-dot light"><svg class="icon"><use href="#i-print"/></svg></span><div><h3 class="h-sm">File format</h3><p class="small">JPG or PNG files, up to 20 MB each.</p></div></div>
       <div class="feat"><span class="icon-dot light"><svg class="icon"><use href="#i-check"/></svg></span><div><h3 class="h-sm">Resolution</h3><p class="small">The higher the resolution, the sharper the print.</p></div></div>
-      <div class="feat"><span class="icon-dot light"><svg class="icon"><use href="#i-frame"/></svg></span><div><h3 class="h-sm">Sizes</h3><p class="small">Six sizes from 8 × 10 to 36 × 48 in, portrait or landscape.</p></div></div>
+      <div class="feat"><span class="icon-dot light"><svg class="icon"><use href="#i-frame"/></svg></span><div><h3 class="h-sm">Sizes</h3><p class="small">Seven sizes from 6 × 8 to 36 × 48 in, portrait or landscape.</p></div></div>
       <div class="feat"><span class="icon-dot light"><svg class="icon"><use href="#i-hang"/></svg></span><div><h3 class="h-sm">White mat</h3><p class="small">Free on any frame, if you’d like one.</p></div></div>
     </div>
   </div>
@@ -520,20 +521,22 @@ strong { font-weight: 700; color: var(--ink); }
   <div class="box" style="top:calc(var(--bleed) + 20mm)">
     <div class="kicker">Specifications</div>
     <h2 class="h-lg" style="margin-top:4mm">Sizes &amp; <span class="it olive">price list</span></h2>
-    <p style="margin-top:4mm;max-width:160mm">Six standard sizes, from desk-friendly to statement scale. Every frame is made to order in the size you choose, portrait or landscape — shown here side by side at the same scale.</p>
+    <p style="margin-top:4mm;max-width:160mm">Seven standard sizes, from desk-friendly to statement scale. Every frame is made to order in the size you choose, portrait or landscape — shown here side by side at the same scale.</p>
 
-    <div class="panel" style="margin-top:6mm;display:flex;align-items:flex-end;justify-content:space-between;padding:7mm 9mm 5mm">
-      <div><div style="width:9.6mm;height:12mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm">8 × 10 in</div><div class="meta">20 × 25 cm</div></div>
-      <div><div style="width:14.4mm;height:19.2mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm">12 × 16 in</div><div class="meta">30 × 41 cm</div></div>
-      <div><div style="width:19.2mm;height:24mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm">16 × 20 in</div><div class="meta">41 × 51 cm</div></div>
-      <div><div style="width:21.6mm;height:28.8mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm">18 × 24 in</div><div class="meta">46 × 61 cm</div></div>
-      <div><div style="width:28.8mm;height:43.2mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm">24 × 36 in</div><div class="meta">61 × 91 cm</div></div>
-      <div><div style="width:43.2mm;height:57.6mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm">36 × 48 in</div><div class="meta">91 × 122 cm</div></div>
+    <div class="panel" style="margin-top:5mm;display:flex;align-items:flex-end;justify-content:space-between;padding:6mm 9mm 4mm">
+      <div><div style="width:6mm;height:8mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm;white-space:nowrap">6 × 8 in</div><div class="meta" style="white-space:nowrap">15 × 20 cm</div></div>
+      <div><div style="width:8mm;height:10mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm;white-space:nowrap">8 × 10 in</div><div class="meta" style="white-space:nowrap">20 × 25 cm</div></div>
+      <div><div style="width:12mm;height:16mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm;white-space:nowrap">12 × 16 in</div><div class="meta" style="white-space:nowrap">30 × 41 cm</div></div>
+      <div><div style="width:16mm;height:20mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm;white-space:nowrap">16 × 20 in</div><div class="meta" style="white-space:nowrap">41 × 51 cm</div></div>
+      <div><div style="width:18mm;height:24mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm;white-space:nowrap">18 × 24 in</div><div class="meta" style="white-space:nowrap">46 × 61 cm</div></div>
+      <div><div style="width:24mm;height:36mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm;white-space:nowrap">24 × 36 in</div><div class="meta" style="white-space:nowrap">61 × 91 cm</div></div>
+      <div><div style="width:36mm;height:48mm;border:.5mm solid var(--ink);background:var(--white);box-shadow:1.2mm 1.2mm 0 var(--olive)"></div><div class="h-sm" style="margin-top:3mm;white-space:nowrap">36 × 48 in</div><div class="meta" style="white-space:nowrap">91 × 122 cm</div></div>
     </div>
 
-    <table class="ptable" style="margin-top:6mm">
+    <table class="ptable tight" style="margin-top:5mm">
       <thead><tr><th>Size</th><th>Centimetres</th><th>Recommended for</th><th>Price (PKR)</th></tr></thead>
       <tbody>
+        <tr><td class="sz">6 × 8 in</td><td>15.2 × 20.3</td><td>Our smallest: desks, shelves and gifts</td><td class="price">Rs 1,200</td></tr>
         <tr><td class="sz">8 × 10 in</td><td>20.3 × 25.4</td><td>Desks, shelves, bedside walls and small spaces</td><td class="price">Rs 1,500</td></tr>
         <tr><td class="sz">12 × 16 in</td><td>30.5 × 40.6</td><td>Bedrooms, workspaces and gallery walls</td><td class="price">Rs 2,000</td></tr>
         <tr><td class="sz">16 × 20 in</td><td>40.6 × 50.8</td><td>Balanced and versatile for modern interiors</td><td class="price">Rs 2,200</td></tr>
@@ -544,7 +547,7 @@ strong { font-weight: 700; color: var(--ink); }
     </table>
     <p class="meta" style="margin-top:2.5mm">Custom frame prices, per frame, including a black frame</p>
 
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);column-gap:5mm;margin-top:6mm">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);column-gap:5mm;margin-top:5mm">
       <div class="feat"><span class="icon-dot light"><svg class="icon"><use href="#i-frame"/></svg></span><div><h3 class="h-sm">Included</h3><p class="small">Black frame, high-quality print and pre-installed hanging hardware.</p></div></div>
       <div class="feat"><span class="icon-dot light"><svg class="icon"><use href="#i-truck"/></svg></span><div><h3 class="h-sm">Delivery</h3><p class="small">Flat Rs 200 anywhere in Pakistan for retail orders.</p></div></div>
       <div class="feat"><span class="icon-dot light"><svg class="icon"><use href="#i-clock"/></svg></span><div><h3 class="h-sm">Lead time</h3><p class="small">7–10 days from order to delivery, including 3–4 days of shipping.</p></div></div>
@@ -602,7 +605,7 @@ strong { font-weight: 700; color: var(--ink); }
     <dl class="faq" style="margin-top:3mm">
       <div><dt>Can we order in bulk for our company?</dt><dd>Yes. Tell us how many pieces you need, the sizes and your deadline, and we will quote for the whole order.</dd></div>
       <div><dt>How long does an order take?</dt><dd>About 7–10 days from order to delivery, including 3–4 days of shipping. For larger orders, the timeline is confirmed in your quotation.</dd></div>
-      <div><dt>Which sizes are available?</dt><dd>Six standard sizes from 8 × 10 to 36 × 48 in. Collection pieces are shown at 18 × 24 in; other sizes on request.</dd></div>
+      <div><dt>Which sizes are available?</dt><dd>Seven standard sizes from 6 × 8 to 36 × 48 in. Collection pieces are shown at 18 × 24 in; other sizes on request.</dd></div>
       <div><dt>Can you frame our logo or photographs?</dt><dd>Yes. Custom and branded frames are made from your files — JPG or PNG up to 20 MB — and every file is checked before printing.</dd></div>
       <div><dt>Can we mix pieces from different collections?</dt><dd>Yes. Many spaces work best with a considered mix, and we are happy to suggest combinations.</dd></div>
       <div><dt>Do you deliver outside Rawalpindi?</dt><dd>Yes — anywhere in Pakistan, to one address or to several.</dd></div>

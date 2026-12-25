@@ -1,3 +1,4 @@
+import { Img } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import styles from './CareWipe.module.css';
 import { useLoop } from './useLoop.js';
@@ -28,7 +29,7 @@ export function CareWipe() {
     <div ref={ref} className={cn(styles.scene, !running && styles.paused, still && styles.still)} role="img" aria-label="A frame wiped clean with a soft, dry cloth, and the habits that keep it looking new">
       <div key={cycle} className={styles.cycle} aria-hidden="true">
         <div className={styles.frame}>
-          <img src={ART} alt="" className={styles.art} />
+          <Img src={ART} sizes="350px" alt="" className={styles.art} />
           {/* Dust: wiped away from left to right as the cloth passes. */}
           <span className={styles.dust} />
           <span className={styles.shine} />

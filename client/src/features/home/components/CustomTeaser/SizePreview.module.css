@@ -22,7 +22,7 @@
   box-sizing: content-box;
   width: calc(var(--w) * var(--ppi) * var(--k));
   height: calc(var(--h) * var(--ppi) * var(--k));
-  border: clamp(4px, 0.5vw, 7px) solid #17190f;
+  border: calc(clamp(4px, 0.5vw, 7px) * var(--edge, 1)) solid #17190f;
   background: #17190f;
   box-shadow: 0 16px 28px rgba(28, 31, 23, 0.24);
   transition:
@@ -189,7 +189,8 @@
   }
 
   .sizes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

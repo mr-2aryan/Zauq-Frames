@@ -80,7 +80,7 @@ function AddAdminDialog({ open, onClose, onAdded }) {
   return (
     <Dialog open={open} onClose={close} fullWidth maxWidth="sm" fullScreen={phone}>
       <Box component="form" onSubmit={submit} noValidate sx={{ display: 'contents' }}>
-        <DialogTitle sx={{ fontWeight: 800 }}>Add an admin</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>Add an admin</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.5}>
             <Alert severity="info">
@@ -110,7 +110,7 @@ function AddAdminDialog({ open, onClose, onAdded }) {
               }}
             />
             <Box>
-              <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
                 The password must:
               </Typography>
               <Box component="ul" sx={{ m: 0, pl: 2.5, color: 'text.secondary', typography: 'body2' }}>
@@ -197,7 +197,7 @@ export default function AdminsPage() {
                           <TableRow key={person.id} hover>
                             <TableCell>
                               <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                                <Typography sx={{ fontWeight: 700 }}>{person.name}</Typography>
+                                <Typography sx={{ fontWeight: 600 }}>{person.name}</Typography>
                                 {isMe && <Chip size="small" color="primary" label="You" />}
                               </Stack>
                             </TableCell>

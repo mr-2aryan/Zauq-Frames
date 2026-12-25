@@ -1,5 +1,6 @@
 import { HttpError } from '../../utils/HttpError.js';
 import { emailService } from '../email/email.service.js';
+import { BOX_FRAME_FINISHES, BOX_FRAME_MIN, fitsBoxFrame } from '../frames/frames.catalog.js';
 import { framesService } from '../frames/frames.service.js';
 import { productsService } from '../products/products.service.js';
 import { uploadsService } from '../uploads/uploads.service.js';
@@ -49,8 +50,12 @@ const ITEM_DETAILS = {
  * Prices are always computed here from the catalogue — never trusted from the client.
  */
 async function buildOrderLine(item, index, catalog) {
-  const size = await framesService.findSizeById(item.sizeId);
+  const size = await framesService.findSizeById(item.sizeId, item.style);
   if (!size) throw itemError(index, 'sizeId', 'That frame size is not available.');
+
+  if (item.style === 'box' && !fitsBoxFrame(size)) throw itemError(index, 'sizeId', `Box frames start at ${BOX_FRAME_MIN.width} × ${BOX_FRAME_MIN.height} in.`);
+  const finish = item.finish ?? catalog.finish;
+  if (item.style === 'box' && !BOX_FRAME_FINISHES.includes(finish)) throw itemError(index, 'finish', 'Box frames come in black only.');
 
   // Collection pieces have a fixed orientation; custom frames use the one chosen.
   const { orientation = item.orientation, ...details } = await ITEM_DETAILS[item.type](item, index);
@@ -61,7 +66,9 @@ async function buildOrderLine(item, index, catalog) {
     sizeId: size.id,
     label: `${width} × ${height} in`,
     orientation,
-    finish: catalog.finish,
+    // Customers pick the colour for their own photo; shop pieces come in the standard finish.
+    finish,
+    style: item.style ?? 'standard',
     // The mat is free: it never changes the price.
     mat: item.mat,
     quantity: item.quantity,
@@ -141,11 +148,14 @@ export const ordersService = {
       updatedAt: order.updatedAt,
       estimatedDelivery: { from: afterDays(DELIVERY_DAYS.min), to: afterDays(DELIVERY_DAYS.max) },
       customer: { firstName: order.customer.name.split(' ')[0], city: order.customer.city },
-      items: order.items.map(({ type, name, label, orientation, quantity, image, photoUrl }) => ({
+      items: order.items.map(({ type, name, label, orientation, finish, style, mat, quantity, image, photoUrl }) => ({
         type,
         name,
         label,
         orientation,
+        finish,
+        style,
+        mat,
         quantity,
         image: image ?? photoUrl,
       })),

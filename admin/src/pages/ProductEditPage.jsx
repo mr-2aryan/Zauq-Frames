@@ -16,18 +16,16 @@ import {
   FormHelperText,
   LinearProgress,
   MenuItem,
-  Paper,
   Stack,
   Switch,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from '@mui/material';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ImageList, SingleImage } from '../components/ImageUploader.jsx';
-import { ErrorState, Loading, PageHeader, Section } from '../components/ui.jsx';
+import { ErrorState, Loading, PageHeader, SaveBar, Section, Segmented } from '../components/ui.jsx';
+import { glass } from '../design/tokens.js';
 import { ApiError, api, download } from '../lib/api.js';
 import { SHOP_URL } from '../lib/format.js';
 import { useData, useDebounced, useUi } from '../lib/hooks.jsx';
@@ -151,9 +149,9 @@ function ErrorText({ children }) {
 /** Roughly how the product shows up in a Google search. */
 function GooglePreview({ title, url, description, hidden }) {
   return (
-    <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2, bgcolor: '#fff', fontFamily: 'Arial, Helvetica, sans-serif', opacity: hidden ? 0.55 : 1 }}>
+    <Box sx={{ p: 2, borderRadius: '16px', boxShadow: '0 0 0 1px rgba(0,0,0,.06)', bgcolor: '#fff', fontFamily: 'Arial, Helvetica, sans-serif', opacity: hidden ? 0.55 : 1 }}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 0.75 }}>
-        <Box sx={{ width: 26, height: 26, borderRadius: '50%', bgcolor: '#eef0e6', color: 'primary.main', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: 12, flex: 'none' }}>Z</Box>
+        <Box sx={{ width: 26, height: 26, borderRadius: '50%', bgcolor: '#eef0e6', color: '#3e4a1f', display: 'grid', placeItems: 'center', fontWeight: 600, fontSize: 12, flex: 'none' }}>Z</Box>
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ fontSize: 14, color: '#202124', lineHeight: 1.3, fontFamily: 'inherit' }}>Zauq Frames</Typography>
           <Typography sx={{ fontSize: 12, color: '#4d5156', lineHeight: 1.3, fontFamily: 'inherit', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{url}</Typography>
@@ -220,11 +218,11 @@ function ArtworkSection({ form, onChange, error, knownMedia }) {
       </Alert>
 
       <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start' }}>
-        <Box sx={{ width: 104, aspectRatio: form.orientation === 'landscape' ? '5 / 4' : '4 / 5', flex: 'none', borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: 'rgba(255,255,255,.5)', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
+        <Box sx={{ width: 104, aspectRatio: form.orientation === 'landscape' ? '5 / 4' : '4 / 5', flex: 'none', ...glass.well, borderRadius: '14px', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
           {form.art ? (
             <Box component="img" src={form.art} alt="Small public copy of the artwork" sx={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
           ) : (
-            <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center', px: 1 }}>
+            <Typography variant="caption" color="textSecondary" sx={{ textAlign: 'center', px: 1 }}>
               No artwork yet
             </Typography>
           )}
@@ -232,18 +230,18 @@ function ArtworkSection({ form, onChange, error, knownMedia }) {
         <Box sx={{ minWidth: 0, flex: 1 }}>
           {form.artworkMediaId ? (
             <>
-              <Typography sx={{ fontWeight: 800, overflowWrap: 'anywhere' }}>{info?.originalName || 'Print file on the server'}</Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+              <Typography sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{info?.originalName || 'Print file on the server'}</Typography>
+              <Typography variant="caption" color="textSecondary" sx={{ display: 'block' }}>
                 {info ? `${info.width} × ${info.height} px · ${fileSize(info.bytes)}` : 'Kept privately on the server.'}
               </Typography>
               <Chip size="small" icon={<LockOutlinedIcon />} label="Private" sx={{ mt: 1 }} />
             </>
           ) : form.art ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               There is a small picture of this artwork, but no print file on the server yet.
             </Typography>
           ) : (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               Upload the full-quality file you print from. JPG, PNG, WebP or TIFF, up to 600 MB.
             </Typography>
           )}
@@ -252,7 +250,7 @@ function ArtworkSection({ form, onChange, error, knownMedia }) {
 
       {upload && (
         <Box sx={{ mt: 2 }}>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5, overflowWrap: 'anywhere' }}>
+          <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mb: 0.5, overflowWrap: 'anywhere' }}>
             {upload.progress < 1 ? `Uploading ${upload.name}… ${Math.round(upload.progress * 100)}%` : 'Upload complete. Making the small copy… (large files take a minute)'}
           </Typography>
           <LinearProgress variant={upload.progress < 1 ? 'determinate' : 'indeterminate'} value={Math.round(upload.progress * 100)} />
@@ -281,7 +279,7 @@ function ArtworkSection({ form, onChange, error, knownMedia }) {
         )}
       </Stack>
       {form.artworkMediaId && (
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+        <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mt: 1 }}>
           Uploading a new file replaces this one when you save.
         </Typography>
       )}
@@ -465,9 +463,9 @@ function ProductForm({ product, collections, collectionsError }) {
         </Alert>
       )}
 
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 360px' }, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 360px' }, alignItems: 'start' }}>
         {/* Main column */}
-        <Stack spacing={3} sx={{ minWidth: 0 }}>
+        <Stack spacing={2} sx={{ minWidth: 0 }}>
           <Section title="Basics">
             <Stack spacing={2.5}>
               <TextField label="Name" required value={form.name} onChange={(e) => set('name', e.target.value)} error={Boolean(err('name'))} helperText={err('name') || 'The title of the piece, as customers see it.'} slotProps={{ htmlInput: { maxLength: 120 } }} />
@@ -520,13 +518,19 @@ function ProductForm({ product, collections, collectionsError }) {
                   {collectionMissing && <MenuItem value={form.collection}>{form.collection}</MenuItem>}
                 </TextField>
                 <Box>
-                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5, fontWeight: 700 }}>
+                  <Typography color="textSecondary" sx={{ display: 'block', mb: 0.75, fontSize: 13, fontWeight: 600 }}>
                     Orientation
                   </Typography>
-                  <ToggleButtonGroup size="small" exclusive fullWidth value={form.orientation} onChange={(_e, value) => value && set('orientation', value)} aria-label="Orientation" sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 700 } }}>
-                    <ToggleButton value="portrait">Portrait (tall)</ToggleButton>
-                    <ToggleButton value="landscape">Landscape (wide)</ToggleButton>
-                  </ToggleButtonGroup>
+                  <Segmented
+                    fullWidth
+                    label="Orientation"
+                    value={form.orientation}
+                    onChange={(value) => set('orientation', value)}
+                    options={[
+                      ['portrait', 'Portrait'],
+                      ['landscape', 'Landscape'],
+                    ]}
+                  />
                   <ErrorText>{err('orientation')}</ErrorText>
                 </Box>
               </Box>
@@ -559,7 +563,7 @@ function ProductForm({ product, collections, collectionsError }) {
             {err('images') ? (
               <ErrorText>{err('images')}</ErrorText>
             ) : (
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+              <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mt: 1 }}>
                 At least one photo is needed. JPG, PNG or WebP. The first photo is the main one.
               </Typography>
             )}
@@ -583,7 +587,7 @@ function ProductForm({ product, collections, collectionsError }) {
           <Section title="Search engines (SEO)">
             <Stack spacing={2.5}>
               <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.75, fontWeight: 700 }}>
+                <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mb: 0.75, fontWeight: 600 }}>
                   Preview on Google
                 </Typography>
                 <GooglePreview
@@ -595,7 +599,7 @@ function ProductForm({ product, collections, collectionsError }) {
                 {form.seo.noindex && (
                   <Stack direction="row" spacing={0.75} sx={{ mt: 1, alignItems: 'center', color: 'warning.dark' }}>
                     <VisibilityOffOutlinedIcon fontSize="small" />
-                    <Typography variant="caption" sx={{ fontWeight: 700 }}>
+                    <Typography variant="caption" sx={{ fontWeight: 600 }}>
                       Hidden from Google: this page will not show up in search results.
                     </Typography>
                   </Stack>
@@ -633,8 +637,8 @@ function ProductForm({ product, collections, collectionsError }) {
                 <ErrorText>{err('seo.ogImage')}</ErrorText>
               </Box>
               <Box>
-                <FormControlLabel control={<Switch checked={form.seo.noindex} onChange={(e) => setSeo('noindex', e.target.checked)} />} label={<Typography component="span" sx={{ fontWeight: 700 }}>Hide from Google</Typography>} />
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', ml: 6.5, mt: -0.5 }}>
+                <FormControlLabel control={<Switch checked={form.seo.noindex} onChange={(e) => setSeo('noindex', e.target.checked)} />} label={<Typography component="span" sx={{ fontWeight: 600 }}>Hide from Google</Typography>} />
+                <Typography variant="caption" color="textSecondary" sx={{ display: 'block', ml: 6.5, mt: -0.5 }}>
                   Asks search engines not to list this page. Customers can still open it from the shop.
                 </Typography>
               </Box>
@@ -643,30 +647,27 @@ function ProductForm({ product, collections, collectionsError }) {
         </Stack>
 
         {/* Side column */}
-        <Stack spacing={3} sx={{ minWidth: 0 }}>
+        <Stack spacing={2} sx={{ minWidth: 0 }}>
           <Section title="Visibility">
             <Stack spacing={2.5}>
               <Box>
-                <ToggleButtonGroup
-                  exclusive
+                <Segmented
                   fullWidth
-                  size="small"
+                  label="Status"
                   value={form.status}
-                  color={form.status === 'active' ? 'success' : 'standard'}
-                  onChange={(_e, value) => value && set('status', value)}
-                  aria-label="Status"
-                  sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 800 } }}
-                >
-                  <ToggleButton value="draft">Draft</ToggleButton>
-                  <ToggleButton value="active">Live in the shop</ToggleButton>
-                </ToggleButtonGroup>
+                  onChange={(value) => set('status', value)}
+                  options={[
+                    ['draft', 'Draft'],
+                    ['active', 'Live in the shop'],
+                  ]}
+                />
                 <Typography variant="caption" color={err('status') ? 'error' : 'text.secondary'} sx={{ display: 'block', mt: 0.75 }}>
                   {err('status') || (form.status === 'active' ? 'Customers can see and order it once you save.' : 'Drafts are hidden from the shop. Only admins can see them.')}
                 </Typography>
               </Box>
               <Box>
-                <FormControlLabel control={<Switch checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />} label={<Typography component="span" sx={{ fontWeight: 700 }}>Featured</Typography>} />
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', ml: 6.5, mt: -0.5 }}>
+                <FormControlLabel control={<Switch checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />} label={<Typography component="span" sx={{ fontWeight: 600 }}>Featured</Typography>} />
+                <Typography variant="caption" color="textSecondary" sx={{ display: 'block', ml: 6.5, mt: -0.5 }}>
                   Featured pieces are shown first in the shop and in the featured picks.
                 </Typography>
               </Box>
@@ -701,7 +702,7 @@ function ProductForm({ product, collections, collectionsError }) {
 
           {!isNew && (
             <Section title="Delete">
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
                 Removes the product, its photos and its print file for good. To hide it for a while, make it a draft instead.
               </Typography>
               <Button variant="outlined" color="error" startIcon={deleting ? <CircularProgress size={16} color="inherit" /> : <DeleteOutlinedIcon />} onClick={remove} disabled={saving || deleting}>
@@ -713,47 +714,21 @@ function ProductForm({ product, collections, collectionsError }) {
       </Box>
 
       {/* Save bar, always in reach at the bottom of the screen */}
-      <Paper
-        elevation={0}
-        sx={{
-          position: 'sticky',
-          bottom: { xs: 8, sm: 16 },
-          zIndex: 5,
-          mt: 3,
-          px: { xs: 2, sm: 3 },
-          py: 1.5,
-          backgroundColor: 'rgba(255,255,255,.74)',
-          backdropFilter: 'blur(28px) saturate(165%)',
-          WebkitBackdropFilter: 'blur(28px) saturate(165%)',
-          border: '1px solid',
-          borderColor: dirty ? 'rgba(92,107,51,.55)' : 'rgba(255,255,255,.8)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,.75), 0 22px 44px -18px rgba(31,38,16,.32)',
-          transition: 'border-color 220ms cubic-bezier(.2,.8,.2,1)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 2,
-        }}
-      >
-        <Typography variant="body2" sx={{ fontWeight: 700, color: dirty ? 'text.primary' : 'text.secondary' }}>
-          {isNew ? 'New product: not saved yet' : dirty ? 'You have unsaved changes' : 'All changes saved'}
-        </Typography>
-        <Stack direction="row" spacing={1}>
-          {dirty && !isNew && (
-            <Button
-              onClick={() => {
-                setForm(saved);
-                setErrors({});
-              }}
-              disabled={saving}
-              sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-            >
-              Undo changes
-            </Button>
-          )}
-          {saveButton}
-        </Stack>
-      </Paper>
+      <SaveBar dirty={dirty || isNew} note={isNew ? 'New product: not saved yet' : dirty ? 'You have unsaved changes' : 'All changes saved'}>
+        {dirty && !isNew && (
+          <Button
+            onClick={() => {
+              setForm(saved);
+              setErrors({});
+            }}
+            disabled={saving}
+            sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+          >
+            Undo changes
+          </Button>
+        )}
+        {saveButton}
+      </SaveBar>
     </>
   );
 }

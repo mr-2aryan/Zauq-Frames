@@ -28,6 +28,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { SingleImage, thumbOf } from '../components/ImageUploader.jsx';
 import { EmptyState, Loader, PageHeader } from '../components/ui.jsx';
+import { glass } from '../design/tokens.js';
 import { ApiError, api } from '../lib/api.js';
 import { SHOP_URL } from '../lib/format.js';
 import { useData, useUi } from '../lib/hooks.jsx';
@@ -102,7 +103,7 @@ function CollectionDialog({ open, collection, onClose, onSaved }) {
   return (
     <Dialog open={open} onClose={saving ? undefined : onClose} fullWidth maxWidth="sm" fullScreen={phone}>
       <Box component="form" onSubmit={save} noValidate sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1 }}>
-        <DialogTitle sx={{ fontWeight: 800 }}>{isNew ? 'New collection' : `Edit “${collection.name}”`}</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>{isNew ? 'New collection' : `Edit “${collection.name}”`}</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.5}>
             {otherErrors.length > 0 && (
@@ -185,7 +186,7 @@ function CollectionDialog({ open, collection, onClose, onSaved }) {
 function CollectionCard({ collection: c, index, count, onMove, onEdit, onDelete, busy }) {
   return (
     <Card sx={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', opacity: busy ? 0.5 : 1 }}>
-      <Box sx={{ position: 'relative', aspectRatio: '16 / 10', bgcolor: '#eceadf' }}>
+      <Box sx={{ position: 'relative', aspectRatio: '16 / 10', bgcolor: 'var(--well)', borderRadius: '26px 26px 0 0', overflow: 'hidden' }}>
         {c.image ? (
           <Box component="img" src={thumbOf(c.image)} alt="" loading="lazy" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         ) : (
@@ -194,14 +195,14 @@ function CollectionCard({ collection: c, index, count, onMove, onEdit, onDelete,
             <Typography variant="caption">No cover image</Typography>
           </Stack>
         )}
-        <Chip size="small" label={`#${index + 1}`} sx={{ position: 'absolute', top: 10, left: 10, bgcolor: 'rgba(255,255,255,.92)' }} />
+        <Chip size="small" label={`#${index + 1}`} sx={{ ...glass.smoke, position: 'absolute', top: 12, left: 12 }} />
       </Box>
       <Box sx={{ p: 2, flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
         <Box>
           <Typography variant="h3" sx={{ lineHeight: 1.25 }}>
             {c.name}
           </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflowWrap: 'anywhere' }}>
+          <Typography variant="caption" color="textSecondary" sx={{ display: 'block', overflowWrap: 'anywhere' }}>
             {c.shortName && c.shortName !== c.name ? `Short name: ${c.shortName} · ` : ''}/collections/{c.slug}
           </Typography>
         </Box>
@@ -210,11 +211,11 @@ function CollectionCard({ collection: c, index, count, onMove, onEdit, onDelete,
           <Chip size="small" color={c.activeCount ? 'success' : 'default'} variant={c.activeCount ? 'filled' : 'outlined'} label={`${c.activeCount} live`} />
         </Stack>
         {c.description ? (
-          <Typography variant="body2" color="text.secondary" sx={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+          <Typography variant="body2" color="textSecondary" sx={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
             {c.description}
           </Typography>
         ) : (
-          <Typography variant="body2" color="text.disabled">
+          <Typography variant="body2" color="textDisabled">
             No description yet.
           </Typography>
         )}

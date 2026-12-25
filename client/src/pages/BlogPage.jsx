@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PageHero } from '@/components/common';
 import { CtaBand, InfoSection } from '@/components/info';
-import { Button, StatusMessage } from '@/components/ui';
+import { Button, Img, StatusMessage } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { PostCard } from '@/features/blog/components/PostCard/PostCard.jsx';
@@ -13,7 +13,7 @@ import styles from './BlogPage.module.css';
 /** /blog — the blog: the latest article, category filters and every post. */
 export default function BlogPage() {
   const [category, setCategory] = useState('');
-  const { status, data, error, reload } = useQuery(getPosts, 'blog');
+  const { status, data, error, reload } = useQuery(getPosts, 'blog', '/blog');
   const posts = data?.items ?? [];
   const [latest, ...rest] = posts;
   const categories = (data?.categories ?? []).filter((name) => posts.some((post) => post.category === name));
@@ -30,7 +30,7 @@ export default function BlogPage() {
         title="Ideas for"
         titleLight="beautiful walls."
         lead="Practical guides on choosing sizes, planning gallery walls, hanging and caring for frames — and the stories behind the pieces we make."
-        media={<img src="/images/products/flowing-curves-scene1.jpg" alt="A framed abstract print in a warm living room" />}
+        media={<Img src="/images/products/flowing-curves-scene1.jpg" sizes="(max-width: 860px) 100vw, 520px" loading="eager" alt="A framed abstract print in a warm living room" />}
       />
 
       {status !== 'success' && (
@@ -73,7 +73,7 @@ export default function BlogPage() {
 
       <CtaBand
         title="Found your idea?"
-        text="Every piece comes in six sizes, framed and ready to hang."
+        text="Every piece comes in seven sizes, framed and ready to hang."
         actions={
           <>
             <Button to={ROUTES.shop} variant="light" size="lg">

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Chip } from '@/components/ui';
 import { formatOrientation } from '@/utils/frames';
-import styles from './OrientationToggle.module.css';
+import styles from './Choice.module.css';
 
 /**
  * Portrait / landscape choice.
@@ -14,7 +14,7 @@ export function OrientationToggle({ options, value, onChange }) {
       <span id={nameId} className={styles.name}>
         Orientation
       </span>
-      <div role="group" aria-labelledby={nameId} className={styles.toggle}>
+      <div role="group" aria-labelledby={nameId} className={styles.options}>
         {options.map((option) => (
           <Chip key={option} shape="tile" selected={option === value} onClick={() => onChange(option)} className={styles.option}>
             {formatOrientation(option)}

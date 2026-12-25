@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { parseQuery, validateBody } from '../../middleware/validate.js';
 import { HttpError } from '../../utils/HttpError.js';
 import { emailService } from '../email/email.service.js';
+import { frameName } from '../email/orderEmail.js';
 import { ordersRepository } from '../orders/orders.repository.js';
 import { ORDER_STATUS } from '../orders/orders.service.js';
 
@@ -107,7 +108,7 @@ ordersAdmin.get('/export.csv', async (req, res) => {
       o.customer?.city,
       o.customer?.address,
       pieces(o),
-      o.items.map((i) => `${i.quantity}x ${i.name} ${i.label}${i.mat === 'white' ? ' (white mat)' : ''}`).join('; '),
+      o.items.map((i) => `${i.quantity}x ${i.name} ${i.label}${i.finish ? `, ${frameName(i)}` : ''}${i.mat === 'white' ? ' (white mat)' : ''}`).join('; '),
       o.subtotal,
       o.deliveryFee,
       o.total,

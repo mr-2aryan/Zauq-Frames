@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { cn } from '@/utils/cn';
-import { formatSizeLabel } from '@/utils/frames';
+import { formatSizeLabel, mouldingScale } from '@/utils/frames';
 import { formatPrice } from '@/utils/formatPrice';
 import styles from './SizePreview.module.css';
 
@@ -53,7 +53,7 @@ export function SizePreview({ photoUrl, sizes, currency, sizeId, orientation, cr
           aria-describedby={hintId}
           tabIndex={0}
           className={cn(styles.frame, crop.isDragging && styles.dragging)}
-          style={{ '--w': w, '--h': h, '--ppi': `${pixelsPerInch(Math.max(w, h), maxIn)}px` }}
+          style={{ '--w': w, '--h': h, '--edge': mouldingScale(size), '--ppi': `${pixelsPerInch(Math.max(w, h), maxIn)}px` }}
           {...crop.handlers}
         >
           <img

@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowRightIcon, UploadIcon } from '@/components/icons';
-import { Button, Container } from '@/components/ui';
+import { Button, Container, Img } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { useCatalog } from '@/context/catalog/useCatalog';
@@ -143,7 +143,7 @@ export function CustomTeaser() {
         ) : (
           <div className={styles.visual} aria-hidden="true" data-reveal="fade-left" style={{ '--reveal-delay': '150ms' }}>
             <figure className={styles.snapshot}>
-              <img src="/images/hero/vinyl-dance.jpg" alt="" className={styles.snapshotImage} />
+              <Img src="/images/hero/vinyl-dance.jpg" sizes="200px" alt="" className={styles.snapshotImage} />
               <figcaption>Your photo</figcaption>
             </figure>
             <svg className={styles.arrow} viewBox="0 0 150 90">
@@ -152,7 +152,7 @@ export function CustomTeaser() {
             </svg>
             <figure className={styles.framed}>
               <span className={styles.frame}>
-                <img src="/images/site/hero-vinyl-dark.jpg" alt="" className={styles.framedImage} />
+                <Img src="/images/site/hero-vinyl-dark.jpg" sizes="310px" alt="" className={styles.framedImage} />
               </span>
               <figcaption>
                 <strong>Framed</strong> · 18 × 24 in, black frame

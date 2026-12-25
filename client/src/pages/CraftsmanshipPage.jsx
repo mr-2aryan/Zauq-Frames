@@ -10,13 +10,13 @@ import { formatSizeCm, formatSizeLabel } from '@/utils/frames';
 import { formatPrice } from '@/utils/formatPrice';
 import styles from './CraftsmanshipPage.module.css';
 
-/** /craftsmanship — how a Zauq frame is made, step by step, and the six sizes. */
+/** /craftsmanship — how a Zauq frame is made, step by step, and the seven sizes. */
 export default function CraftsmanshipPage() {
   const { catalog } = useCatalog();
 
   const faqs = [
     { question: 'Is every frame made to order?', answer: 'Yes. Nothing is pre-made: your piece is printed and framed by hand after we confirm your order with you.' },
-    { question: 'What colour is the frame?', answer: 'Every piece and every custom photo comes in a black frame — a clean edge that suits calligraphy, modern prints and photographs alike.' },
+    { question: 'What colour is the frame?', answer: 'Every piece in the shop comes in a black frame, a clean edge that suits calligraphy, modern prints and photographs alike. For your own photo you can choose black, dark brown or golden gloss.' },
     { question: 'Does it come ready to hang?', answer: 'Yes. The hanging hardware is fitted before it leaves the studio, so it can go straight onto the wall.' },
     {
       question: 'What if my photo isn’t sharp enough?',
@@ -62,7 +62,7 @@ export default function CraftsmanshipPage() {
           items={[
             { Icon: ImageIcon, title: 'High-quality print', text: 'Rich colour and crisp detail, whether it’s fine calligraphy, a sepia landmark or your own photograph.' },
             { Icon: BrushIcon, title: 'Framed by hand', text: 'Each frame is assembled by hand in our studio rather than on a production line.' },
-            { Icon: RulerIcon, title: 'Six true sizes', text: 'The same six sizes for every piece, from a desk-sized 8 × 10 to a statement 36 × 48 in.' },
+            { Icon: RulerIcon, title: 'Seven true sizes', text: 'The same seven sizes for every piece, from a desk-sized 6 × 8 to a statement 36 × 48 in.' },
             { Icon: HangIcon, title: 'Ready to hang', text: 'Hardware fitted before dispatch — no trip to the hardware shop.' },
             { Icon: CheckCircleIcon, title: 'Checked before it leaves', text: 'Every finished frame is looked over before it’s packed.' },
             { Icon: BoxIcon, title: 'Packed to travel', text: 'Wrapped and boxed so it survives the journey to any city in Pakistan.' },
@@ -70,7 +70,7 @@ export default function CraftsmanshipPage() {
         />
       </InfoSection>
 
-      <InfoSection kicker="Sizes" title="One price list for every piece" lead="Every artwork and every custom photo comes in all six sizes. Heritage pieces are drawn in landscape, so their sizes read the other way round — 24 × 18 instead of 18 × 24.">
+      <InfoSection kicker="Sizes" title="One price list for every piece" lead="Every artwork and every custom photo comes in all seven sizes. Heritage pieces are drawn in landscape, so their sizes read the other way round — 24 × 18 instead of 18 × 24.">
         {catalog ? (
           <div className={styles.tableWrap} data-reveal="fade-up">
             <table className={styles.table}>
@@ -105,14 +105,14 @@ export default function CraftsmanshipPage() {
       <InfoSection tone="surface">
         <SplitBlock kicker="Custom frames" title="Your photo, treated like art" media={<PackageBox />} reverse>
           <p>
-            Upload a photo on our custom frames page, preview it in all six sizes and drag it to choose the crop. When your order comes in, we check the file before
+            Upload a photo on our custom frames page, preview it in all seven sizes and drag it to choose the crop. When your order comes in, we check the file before
             anything is printed.
           </p>
           <CheckList
             items={[
               'We look at resolution, cropping and colour on every photo.',
               'If anything needs attention, we contact you before printing.',
-              'Your photo is framed in the same black frame, by the same hands, as every piece in the shop.',
+              'Your photo is framed in black, dark brown or golden gloss, by the same hands as every piece in the shop.',
             ]}
           />
           <p>

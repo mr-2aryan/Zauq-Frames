@@ -1,6 +1,3 @@
-/** Pixels per inch for the "Sizes, to scale" drawing. */
-export const SCALE_PX_PER_INCH = 6;
-
 /** Live preview sizing: the long side is `BASE + inches × PER_INCH` pixels. */
 const PREVIEW_BASE_PX = 240;
 const PREVIEW_PX_PER_INCH = 5.5;

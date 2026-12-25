@@ -2,31 +2,71 @@ import { createBrowserRouter } from 'react-router';
 import { ROUTES, UPCOMING_PAGES } from '@/config/routes';
 import { CheckoutLayout } from '@/layouts/CheckoutLayout/CheckoutLayout';
 import { MainLayout } from '@/layouts/MainLayout/MainLayout';
-import AboutPage from '@/pages/AboutPage';
-import AccountPage from '@/pages/AccountPage';
-import BlogPage from '@/pages/BlogPage';
-import BlogPostPage from '@/pages/BlogPostPage';
-import CarePage from '@/pages/CarePage';
-import CartPage from '@/pages/CartPage';
-import CheckoutPage from '@/pages/CheckoutPage';
-import CraftsmanshipPage from '@/pages/CraftsmanshipPage';
-import ContactPage from '@/pages/ContactPage';
-import ComingSoonPage from '@/pages/ComingSoonPage';
-import CustomFramesPage from '@/pages/CustomFramesPage';
-import FaqPage from '@/pages/FaqPage';
-import HomePage from '@/pages/HomePage';
-import NotFoundPage from '@/pages/NotFoundPage';
-import OrderConfirmationPage from '@/pages/OrderConfirmationPage';
-import PrivacyPage from '@/pages/PrivacyPage';
-import ProductPage from '@/pages/ProductPage';
-import RefundsPage from '@/pages/RefundsPage';
-import ReturnsPage from '@/pages/ReturnsPage';
 import RouteErrorPage from '@/pages/RouteErrorPage';
-import ShippingPage from '@/pages/ShippingPage';
-import ShopPage from '@/pages/ShopPage';
-import SizesPage from '@/pages/SizesPage';
-import TermsPage from '@/pages/TermsPage';
-import TrackOrderPage from '@/pages/TrackOrderPage';
+
+const RELOADED_KEY = 'zauq:reloaded';
+
+/** The site was updated since this tab was opened, so the old page files are gone: open the page afresh. */
+function openAfresh() {
+  sessionStorage.setItem(RELOADED_KEY, String(Date.now()));
+  const { pathname, search, hash } = router.state.navigation.location ?? window.location;
+  // Going to the address already open would only move to its #hash.
+  if (pathname + search === window.location.pathname + window.location.search) window.location.reload();
+  else window.location.assign(pathname + search + hash);
+  // The browser is leaving: nothing more to show here.
+  return new Promise(() => {});
+}
+
+/** A page whose own code loads when it is opened. `prefetch` only downloads it. */
+const page = (load) =>
+  Object.assign(
+    async () => {
+      try {
+        return { Component: (await load()).default };
+      } catch (error) {
+        const justReloaded = Date.now() - Number(sessionStorage.getItem(RELOADED_KEY) ?? 0) < 15_000;
+        if (justReloaded || !navigator.onLine) throw error;
+        return openAfresh();
+      }
+    },
+    { prefetch: load },
+  );
+
+const PAGES = {
+  About: page(() => import('@/pages/AboutPage')),
+  Account: page(() => import('@/pages/AccountPage')),
+  Blog: page(() => import('@/pages/BlogPage')),
+  BlogPost: page(() => import('@/pages/BlogPostPage')),
+  Care: page(() => import('@/pages/CarePage')),
+  Cart: page(() => import('@/pages/CartPage')),
+  Checkout: page(() => import('@/pages/CheckoutPage')),
+  Craftsmanship: page(() => import('@/pages/CraftsmanshipPage')),
+  Contact: page(() => import('@/pages/ContactPage')),
+  ComingSoon: page(() => import('@/pages/ComingSoonPage')),
+  CustomFrames: page(() => import('@/pages/CustomFramesPage')),
+  Faq: page(() => import('@/pages/FaqPage')),
+  Home: page(() => import('@/pages/HomePage')),
+  NotFound: page(() => import('@/pages/NotFoundPage')),
+  OrderConfirmation: page(() => import('@/pages/OrderConfirmationPage')),
+  Privacy: page(() => import('@/pages/PrivacyPage')),
+  Product: page(() => import('@/pages/ProductPage')),
+  Refunds: page(() => import('@/pages/RefundsPage')),
+  Returns: page(() => import('@/pages/ReturnsPage')),
+  Shipping: page(() => import('@/pages/ShippingPage')),
+  Shop: page(() => import('@/pages/ShopPage')),
+  Sizes: page(() => import('@/pages/SizesPage')),
+  Terms: page(() => import('@/pages/TermsPage')),
+  TrackOrder: page(() => import('@/pages/TrackOrderPage')),
+};
+
+/** Downloads the pages people go to next, one after another. */
+export async function prefetchPages() {
+  try {
+    for (const { prefetch } of [PAGES.Shop, PAGES.Product, PAGES.CustomFrames, PAGES.Cart, PAGES.Checkout]) await prefetch();
+  } catch {
+    // Only a head start: the page is loaded when it is opened.
+  }
+}
 
 /** Route `handle.title` is used by placeholder pages for their heading. */
 export const router = createBrowserRouter([
@@ -35,8 +75,8 @@ export const router = createBrowserRouter([
     element: <CheckoutLayout />,
     errorElement: <RouteErrorPage />,
     children: [
-      { path: ROUTES.checkout, element: <CheckoutPage /> },
-      { path: ROUTES.orderConfirmation, element: <OrderConfirmationPage /> },
+      { path: ROUTES.checkout, lazy: PAGES.Checkout },
+      { path: ROUTES.orderConfirmation, lazy: PAGES.OrderConfirmation },
     ],
   },
   {
@@ -48,29 +88,29 @@ export const router = createBrowserRouter([
         // Page-level errors render inside the layout so header/footer stay visible.
         errorElement: <RouteErrorPage />,
         children: [
-          { index: true, element: <HomePage /> },
-          { path: ROUTES.shop, element: <ShopPage /> },
-          { path: '/collections/:collection', element: <ShopPage /> },
-          { path: '/products/:slug', element: <ProductPage /> },
-          { path: ROUTES.customFrames, element: <CustomFramesPage /> },
-          { path: ROUTES.cart, element: <CartPage /> },
-          { path: ROUTES.account, element: <AccountPage /> },
-          { path: ROUTES.contact, element: <ContactPage /> },
-          { path: ROUTES.faqs, element: <FaqPage /> },
-          { path: ROUTES.trackOrder, element: <TrackOrderPage /> },
-          { path: ROUTES.about, element: <AboutPage /> },
-          { path: ROUTES.craftsmanship, element: <CraftsmanshipPage /> },
-          { path: ROUTES.shipping, element: <ShippingPage /> },
-          { path: ROUTES.returns, element: <ReturnsPage /> },
-          { path: ROUTES.care, element: <CarePage /> },
-          { path: ROUTES.terms, element: <TermsPage /> },
-          { path: ROUTES.privacy, element: <PrivacyPage /> },
-          { path: ROUTES.refunds, element: <RefundsPage /> },
-          { path: ROUTES.sizes, element: <SizesPage /> },
-          { path: ROUTES.blog, element: <BlogPage /> },
-          { path: `${ROUTES.blog}/:slug`, element: <BlogPostPage /> },
-          ...UPCOMING_PAGES.map(({ path, title }) => ({ path, element: <ComingSoonPage />, handle: { title } })),
-          { path: '*', element: <NotFoundPage /> },
+          { index: true, lazy: PAGES.Home },
+          { path: ROUTES.shop, lazy: PAGES.Shop },
+          { path: '/collections/:collection', lazy: PAGES.Shop },
+          { path: '/products/:slug', lazy: PAGES.Product },
+          { path: ROUTES.customFrames, lazy: PAGES.CustomFrames },
+          { path: ROUTES.cart, lazy: PAGES.Cart },
+          { path: ROUTES.account, lazy: PAGES.Account },
+          { path: ROUTES.contact, lazy: PAGES.Contact },
+          { path: ROUTES.faqs, lazy: PAGES.Faq },
+          { path: ROUTES.trackOrder, lazy: PAGES.TrackOrder },
+          { path: ROUTES.about, lazy: PAGES.About },
+          { path: ROUTES.craftsmanship, lazy: PAGES.Craftsmanship },
+          { path: ROUTES.shipping, lazy: PAGES.Shipping },
+          { path: ROUTES.returns, lazy: PAGES.Returns },
+          { path: ROUTES.care, lazy: PAGES.Care },
+          { path: ROUTES.terms, lazy: PAGES.Terms },
+          { path: ROUTES.privacy, lazy: PAGES.Privacy },
+          { path: ROUTES.refunds, lazy: PAGES.Refunds },
+          { path: ROUTES.sizes, lazy: PAGES.Sizes },
+          { path: ROUTES.blog, lazy: PAGES.Blog },
+          { path: `${ROUTES.blog}/:slug`, lazy: PAGES.BlogPost },
+          ...UPCOMING_PAGES.map(({ path, title }) => ({ path, lazy: PAGES.ComingSoon, handle: { title } })),
+          { path: '*', lazy: PAGES.NotFound },
         ],
       },
     ],

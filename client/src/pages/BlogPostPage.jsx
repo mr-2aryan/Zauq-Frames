@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { PageHero, PageMessage } from '@/components/common';
 import { ArrowRightIcon } from '@/components/icons';
 import { CtaBand } from '@/components/info';
-import { Button, Container, StatusMessage } from '@/components/ui';
+import { Button, Container, Img, StatusMessage } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { BLOG_PATH, formatPostDate, headingId } from '@/features/blog/blog.js';
@@ -87,7 +87,7 @@ function Block({ block }) {
 /** /blog/:slug — one article with a contents list and related reading. */
 export default function BlogPostPage() {
   const { slug } = useParams();
-  const { status, data: post, error, reload } = useQuery((options) => getPost(slug, options), slug);
+  const { status, data: post, error, reload } = useQuery((options) => getPost(slug, options), slug, `/blog/${slug}`);
 
   if (status === 'loading' || (status === 'error' && error?.status !== 404)) {
     return (
@@ -143,7 +143,7 @@ export default function BlogPostPage() {
       </PageHero>
 
       <Container className={styles.wrap}>
-        <img src={post.cover} alt="" className={styles.cover} data-reveal="fade-up" />
+        <Img src={post.cover} sizes="(max-width: 1300px) 100vw, 1248px" loading="eager" alt="" className={styles.cover} data-reveal="fade-up" />
 
         <div className={styles.layout}>
           <article className={styles.article}>
@@ -191,7 +191,7 @@ export default function BlogPostPage() {
 
       <CtaBand
         title="Ready to frame something?"
-        text="Every piece comes in six sizes, framed and ready to hang."
+        text="Every piece comes in seven sizes, framed and ready to hang."
         actions={
           <>
             <Button to={ROUTES.shop} variant="light" size="lg">

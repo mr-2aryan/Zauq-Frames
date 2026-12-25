@@ -10,7 +10,7 @@
     {
       "slug": "choosing-the-right-frame-size",
       "title": "How to choose the right frame size for your wall",
-      "excerpt": "Six sizes, one wall. A simple way to pick a frame that looks intentional — not lost, not crowded — wherever it hangs.",
+      "excerpt": "Seven sizes, one wall. A simple way to pick a frame that looks intentional — not lost, not crowded — wherever it hangs.",
       "category": "Styling",
       "readingMinutes": 6,
       "date": "2026-11-16",
@@ -22,11 +22,11 @@
         },
         {
           "type": "p",
-          "text": "Every Zauq piece comes in the same six sizes, so once you know which size suits a wall, you can choose any artwork for it. Here’s how to decide."
+          "text": "Every Zauq piece comes in the same seven sizes, so once you know which size suits a wall, you can choose any artwork for it. Here’s how to decide."
         },
         {
           "type": "h2",
-          "text": "Start with the six sizes"
+          "text": "Start with the seven sizes"
         },
         {
           "type": "table",
@@ -36,6 +36,11 @@
             "Works best for"
           ],
           "rows": [
+            [
+              "6 × 8 in",
+              "15 × 20 cm",
+              "Our smallest: desks, shelves and gifts"
+            ],
             [
               "8 × 10 in",
               "20 × 25 cm",
@@ -91,7 +96,7 @@
         {
           "type": "tip",
           "title": "Quick rule of thumb",
-          "text": "Above a three-seater sofa, a single 24 × 36 or a pair of 18 × 24 frames usually looks right. Above a bedside table, an 8 × 10 or 12 × 16 is plenty."
+          "text": "Above a three-seater sofa, a single 24 × 36 or a pair of 18 × 24 frames usually looks right. Above a bedside table, an 8 × 10 or 12 × 16 is plenty; on a desk or shelf, a 6 × 8."
         },
         {
           "type": "h2",
@@ -138,7 +143,7 @@
             "Bedroom: one 18 × 24 above the bed, or 12 × 16s either side.",
             "Office or study: 16 × 20 above a desk keeps it in proportion.",
             "Entrance and hallway: 12 × 16 or 16 × 20 at eye level.",
-            "Shelves and desks: 8 × 10, propped or hung low."
+            "Shelves and desks: 6 × 8 or 8 × 10, propped or hung low."
           ]
         },
         {
@@ -147,7 +152,7 @@
         },
         {
           "type": "cta",
-          "text": "See every piece in all six sizes.",
+          "text": "See every piece in all seven sizes.",
           "label": "Shop the collection",
           "to": "/shop"
         }
@@ -498,6 +503,10 @@
           ],
           "rows": [
             [
+              "6 × 8 in",
+              "900 × 1200 or more"
+            ],
+            [
               "8 × 10 in",
               "1200 × 1500 or more"
             ],
@@ -533,7 +542,7 @@
         },
         {
           "type": "p",
-          "text": "Our six sizes aren’t all the same shape. An 8 × 10 and a 16 × 20 are a little squarer; a 24 × 36 is taller and narrower. That means the same photo is cropped slightly differently at each size."
+          "text": "Our seven sizes aren’t all the same shape. An 8 × 10 and a 16 × 20 are a little squarer; a 24 × 36 is taller and narrower. That means the same photo is cropped slightly differently at each size."
         },
         {
           "type": "p",
@@ -574,7 +583,7 @@
         },
         {
           "type": "cta",
-          "text": "Preview your photo in all six sizes.",
+          "text": "Preview your photo in all seven sizes.",
           "label": "Frame your photo",
           "to": "/custom-frames"
         }

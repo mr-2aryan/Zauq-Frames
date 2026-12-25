@@ -1,9 +1,12 @@
 import { useId } from 'react';
 import { cn } from '@/utils/cn';
+import { mouldingScale } from '@/utils/frames';
+import { imageUrl } from '@/utils/images';
 import styles from './SizesWall.module.css';
 
 /** One real piece per frame, smallest to largest (cycled if there are more sizes). */
 const ARTWORK = [
+  '/images/art/bismillah.jpg',
   '/images/sizes/vinyl-dance.jpg',
   '/images/sizes/square-kufic.jpg',
   '/images/sizes/i-can-and-i-will.jpg',
@@ -20,9 +23,8 @@ const LEDGE_Y = 250;
 const MARGIN = 28;
 const GAP = 12;
 const SOFA_IN = 84;
-/** Moulding width in the drawing; frames this long or longer (in inches) get twice as wide a moulding. */
+/** Moulding width in the drawing (wider on the big sizes: mouldingScale). */
 const FRAME_EDGE = 3.5;
-const LARGE_FRAME_IN = 40;
 
 /**
  * Every frame size drawn to scale, standing on a picture ledge above an 84 in
@@ -42,7 +44,7 @@ export function SizesWall({ sizes, premiumId, bare = false, className }) {
   const frames = sizes.map((size, index) => {
     const w = size.width * scale;
     const h = size.height * scale;
-    const edge = size.height >= LARGE_FRAME_IN ? FRAME_EDGE * 2 : FRAME_EDGE;
+    const edge = FRAME_EDGE * mouldingScale(size);
     return { size, x: lefts[index], y: LEDGE_Y - h, w, h, edge, art: ARTWORK[index % ARTWORK.length] };
   });
 
@@ -105,7 +107,7 @@ export function SizesWall({ sizes, premiumId, bare = false, className }) {
               <rect x={frame.x + 3} y={frame.y + 4} width={frame.w} height={frame.h} fill="rgba(40, 32, 20, 0.16)" rx="1" />
               <rect x={frame.x} y={frame.y} width={frame.w} height={frame.h} fill="#17190f" rx="1" />
               <image
-                href={frame.art}
+                href={imageUrl(frame.art, 320)}
                 x={frame.x + frame.edge}
                 y={frame.y + frame.edge}
                 width={frame.w - frame.edge * 2}

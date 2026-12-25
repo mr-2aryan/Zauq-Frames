@@ -106,13 +106,27 @@ export const pictureOf = (item) => item.art ?? item.photoUrl ?? item.image;
 /** The first item with a picture, for the hero. */
 const heroImage = (order) => order.items.find((item) => pictureOf(item));
 
-/** An item's picture in its frame: black moulding, and the white mat if chosen. */
-export function framed(src, { width, orientation, mat }) {
+/** The moulding for each frame colour. Mail apps without gradients show the plain colour. */
+const MOULDINGS = {
+  'dark brown': 'background:#4a2b18;background-image:linear-gradient(135deg,#6b4227 0%,#3b2112 45%,#5a351e 70%,#2f190d 100%);',
+  'golden gloss': 'background:#bd9140;background-image:linear-gradient(135deg,#cfa856 0%,#bd9140 38%,#cda654 56%,#b78a3a 80%,#a97d31 100%);',
+};
+
+export const capital = (text) => `${text[0].toUpperCase()}${text.slice(1)}`;
+
+/** "black frame" or "golden gloss box frame", as the customer chose it. */
+export const frameName = ({ finish, style }) => `${finish ?? 'black'} ${style === 'box' ? 'box ' : ''}frame`;
+
+/** The big sizes have a thicker frame, as in the shop's preview. */
+const MOULDING_SCALE = { '24x36': 1.5, '36x48': 2 };
+
+/** An item's picture in its frame: the moulding in its colour, and the white mat if chosen. */
+export function framed(src, { width, orientation, mat, finish, sizeId, style }) {
   const height = Math.round(orientation === 'landscape' ? width * 0.75 : width * 1.25);
   const matPad = mat === 'white' ? Math.max(6, Math.round(width * 0.09)) : 0;
   const inner = width - matPad * 2;
   const innerHeight = height - matPad * 2;
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td style="background:${C.ink};padding:${Math.max(4, Math.round(width * 0.05))}px;border-radius:2px;box-shadow:0 14px 26px rgba(28,31,23,0.28);"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#fbfaf6;padding:${matPad}px;"><img src="${esc(src)}" width="${inner}" height="${innerHeight}" alt="" style="display:block;width:${inner}px;height:${innerHeight}px;object-fit:cover;border:0;"></td></tr></table></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td style="${MOULDINGS[finish] ?? `background:${C.ink};`}padding:${Math.round(Math.max(4, width * 0.05) * (style === 'box' ? 0.7 : (MOULDING_SCALE[sizeId] ?? 1)))}px;border-radius:2px;box-shadow:0 14px 26px rgba(28,31,23,0.28);"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#fbfaf6;padding:${matPad}px;"><img src="${esc(src)}" width="${inner}" height="${innerHeight}" alt="" style="display:block;width:${inner}px;height:${innerHeight}px;object-fit:cover;border:0;"></td></tr></table></td></tr></table>`;
 }
 
 const button = (href, label, { solid = true } = {}) =>
@@ -210,7 +224,7 @@ export function orderEmail(order, { publicUrl }) {
   const art = hero
     ? `<tr><td align="center" style="padding:34px 0 6px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" class="wall" style="background:#2a3119;border-radius:22px;"><tr><td align="center" style="padding:30px 46px 34px;">
         <div style="width:2px;height:16px;margin:0 auto;background:${C.gold};"></div>
-        <div class="hang" style="display:inline-block;">${framed(absolute(publicUrl, pictureOf(hero)), { width: hero.orientation === 'landscape' ? 230 : 170, orientation: hero.orientation, mat: hero.mat })}</div>
+        <div class="hang" style="display:inline-block;">${framed(absolute(publicUrl, pictureOf(hero)), { width: hero.orientation === 'landscape' ? 230 : 170, orientation: hero.orientation, mat: hero.mat, finish: hero.finish, sizeId: hero.sizeId, style: hero.style })}</div>
       </td></tr></table></td></tr>`
     : '';
 
@@ -246,9 +260,9 @@ export function orderEmail(order, { publicUrl }) {
   const itemRows = order.items
     .map((item) => {
       const picture = pictureOf(item);
-      const details = [item.label, item.orientation === 'landscape' ? 'Landscape' : 'Portrait', item.mat === 'white' ? 'White mat' : 'No mat', `${item.finish ? `${item.finish[0].toUpperCase()}${item.finish.slice(1)} frame` : ''}`].filter(Boolean).join(' · ');
+      const details = [item.label, item.orientation === 'landscape' ? 'Landscape' : 'Portrait', item.mat === 'white' ? 'White mat' : 'No mat', capital(frameName(item))].filter(Boolean).join(' · ');
       return `<tr>
-        <td width="92" valign="middle" style="padding:12px 14px 12px 0;border-bottom:1px solid ${C.line};">${picture ? framed(absolute(publicUrl, picture), { width: item.orientation === 'landscape' ? 84 : 64, orientation: item.orientation, mat: item.mat }) : ''}</td>
+        <td width="92" valign="middle" style="padding:12px 14px 12px 0;border-bottom:1px solid ${C.line};">${picture ? framed(absolute(publicUrl, picture), { width: item.orientation === 'landscape' ? 84 : 64, orientation: item.orientation, mat: item.mat, finish: item.finish, sizeId: item.sizeId, style: item.style }) : ''}</td>
         <td valign="middle" style="padding:12px 0;border-bottom:1px solid ${C.line};font-family:${FONT};">
           <p style="margin:0;font-size:15px;font-weight:800;color:${C.ink};">${esc(item.name)}</p>
           <p style="margin:4px 0 0;font-size:13px;line-height:1.45;color:${C.muted};">${esc(details)}</p>
@@ -320,7 +334,7 @@ export function orderEmail(order, { publicUrl }) {
     `Order ${order.id} — ${cancelled ? 'Cancelled' : STEPS[stepIndex].label}`,
     ...(cancelled || status === 'delivered' ? [] : [`Arriving between ${from} and ${to} (about ${SITE.leadTime}, order to door).`]),
     '',
-    ...order.items.map((item) => `• ${item.name} — ${item.label}, ${item.mat === 'white' ? 'white mat' : 'no mat'} — ${item.quantity} × ${rs(item.unitPrice)} = ${rs(item.lineTotal)}`),
+    ...order.items.map((item) => `• ${item.name} — ${item.label}, ${frameName(item)}, ${item.mat === 'white' ? 'white mat' : 'no mat'} — ${item.quantity} × ${rs(item.unitPrice)} = ${rs(item.lineTotal)}`),
     `Subtotal ${rs(order.subtotal)} · Delivery ${rs(order.deliveryFee)} · Total ${rs(order.total)}`,
     `Payment: ${payment}`,
     '',

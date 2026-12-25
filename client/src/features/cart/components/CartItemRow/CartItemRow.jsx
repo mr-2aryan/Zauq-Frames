@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import { TrashIcon } from '@/components/icons';
-import { Price, QuantityStepper } from '@/components/ui';
+import { Img, Price, QuantityStepper } from '@/components/ui';
 import { productPath } from '@/config/routes';
 import { resolveAssetUrl } from '@/services/apiClient';
-import { formatOrientation, matSuffix } from '@/utils/frames';
+import { finishSuffix, formatOrientation, matSuffix } from '@/utils/frames';
 import styles from './CartItemRow.module.css';
 
 /**
@@ -17,8 +17,9 @@ export function CartItemRow({ item, onQuantityChange, onRemove }) {
   return (
     <li className={styles.row}>
       <div className={styles.media}>
-        <img
+        <Img
           src={image}
+          sizes="140px"
           alt=""
           className={styles.image}
           style={item.crop ? { objectPosition: `${item.crop.x}% ${item.crop.y}%` } : undefined}
@@ -33,7 +34,9 @@ export function CartItemRow({ item, onQuantityChange, onRemove }) {
           <span className={styles.name}>{item.name}</span>
         )}
         <span className={styles.meta}>
-          {item.sizeLabel} · {formatOrientation(item.orientation)} · black frame{matSuffix(item.mat)}
+          {item.sizeLabel} · {formatOrientation(item.orientation)}
+          {finishSuffix(item.finish ?? 'black', item.style)}
+          {matSuffix(item.mat)}
         </span>
         {!isProduct && item.photo?.name && <span className={styles.meta}>Your photo: {item.photo.name}</span>}
         <Price amount={item.unitPrice} listAmount={item.listPrice} currency={item.currency} size="sm" className={styles.unit} />

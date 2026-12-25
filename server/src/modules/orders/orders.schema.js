@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MATS, ORIENTATIONS } from '../frames/frames.catalog.js';
+import { FINISHES, FRAME_STYLES, MATS, ORIENTATIONS } from '../frames/frames.catalog.js';
 
 const customerSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your full name.').max(120),
@@ -38,6 +38,9 @@ const customFrameItemSchema = z.object({
   ...baseItem,
   photoId: z.string().trim().min(1, 'Each custom frame needs a photo.'),
   crop: cropSchema.default({ x: 50, y: 50 }),
+  // Left out by carts saved before colours could be chosen: those are the standard finish.
+  finish: z.enum(FINISHES, { message: 'Please choose one of our frame colours.' }).optional(),
+  style: z.enum(FRAME_STYLES).optional().default('standard'),
 });
 
 /** A piece from the shop's collections. */

@@ -1,4 +1,4 @@
-import { absolute, C, card, DISPLAY, emailPage, esc, FONT, framed, heading, pictureOf, rs } from './orderEmail.js';
+import { absolute, C, capital, card, DISPLAY, emailPage, esc, FONT, framed, frameName, heading, pictureOf, rs } from './orderEmail.js';
 
 /**
  * The studio's email when an order comes in: what it's worth, who it's from,
@@ -65,7 +65,7 @@ export function newOrderEmail(order, { publicUrl, adminUrl }) {
           <p style="margin:14px 0 0;font-size:19px;line-height:1.35;font-weight:700;color:${C.gold};">${esc(who)}</p>
           <p style="margin:4px 0 0;font-size:14px;color:#b9bda6;">${esc(order.id)}</p>
         </td>
-        ${hero ? `<td valign="middle" align="center" width="208" class="stack stack-art"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#4a5629;border-radius:20px;"><tr><td align="center" style="padding:26px 16px 30px;"><div class="hang" style="display:inline-block;">${framed(absolute(publicUrl, pictureOf(hero)), { width: hero.orientation === 'landscape' ? 154 : 112, orientation: hero.orientation, mat: hero.mat })}</div></td></tr></table></td>` : ''}
+        ${hero ? `<td valign="middle" align="center" width="208" class="stack stack-art"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#4a5629;border-radius:20px;"><tr><td align="center" style="padding:26px 16px 30px;"><div class="hang" style="display:inline-block;">${framed(absolute(publicUrl, pictureOf(hero)), { width: hero.orientation === 'landscape' ? 154 : 112, orientation: hero.orientation, mat: hero.mat, finish: hero.finish, sizeId: hero.sizeId, style: hero.style })}</div></td></tr></table></td>` : ''}
       </tr></table>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;background:#2a3119;border-radius:18px;"><tr>${fact('To make', piecesLabel)}${fact('Payment', payment.short)}${fact('Deliver by', esc(deliverBy))}</tr></table>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;">
@@ -78,10 +78,10 @@ export function newOrderEmail(order, { publicUrl, adminUrl }) {
     .map((item, index) => {
       const picture = pictureOf(item);
       const border = index === order.items.length - 1 ? '' : `border-bottom:1px solid ${C.line};`;
-      const details = [item.orientation === 'landscape' ? 'Landscape' : 'Portrait', item.mat === 'white' ? 'White mat' : 'No mat', item.finish ? `${item.finish[0].toUpperCase()}${item.finish.slice(1)} frame` : ''].filter(Boolean).join(', ');
+      const details = [item.orientation === 'landscape' ? 'Landscape' : 'Portrait', item.mat === 'white' ? 'White mat' : 'No mat', capital(frameName(item))].filter(Boolean).join(', ');
       const photo = item.photoUrl ? `<p style="margin:6px 0 0;font-size:14px;"><a href="${esc(absolute(publicUrl, item.photoUrl))}" style="color:${C.olive};font-weight:800;">Open the customer’s photo</a></p>` : '';
       return `<tr>
-        <td width="104" valign="middle" style="padding:14px 16px 14px 0;${border}">${picture ? framed(absolute(publicUrl, picture), { width: item.orientation === 'landscape' ? 88 : 68, orientation: item.orientation, mat: item.mat }) : ''}</td>
+        <td width="104" valign="middle" style="padding:14px 16px 14px 0;${border}">${picture ? framed(absolute(publicUrl, picture), { width: item.orientation === 'landscape' ? 88 : 68, orientation: item.orientation, mat: item.mat, finish: item.finish, sizeId: item.sizeId, style: item.style }) : ''}</td>
         <td valign="middle" style="padding:14px 0;${border}font-family:${FONT};">
           <p style="margin:0;font-size:16px;font-weight:800;color:${C.ink};">${esc(item.name)}</p>
           <p style="margin:4px 0 0;font-size:15px;font-weight:800;color:${C.olive};">${esc(item.label)}, qty ${esc(item.quantity)}</p>
@@ -130,7 +130,7 @@ export function newOrderEmail(order, { publicUrl, adminUrl }) {
     `${who} (${when.format(placed)})`,
     '',
     'What to make',
-    ...order.items.map((item) => `• ${item.name}, ${item.label}, qty ${item.quantity}, ${item.mat === 'white' ? 'white mat' : 'no mat'}: ${rs(item.lineTotal)}${item.photoUrl ? `\n  Photo: ${absolute(publicUrl, item.photoUrl)}` : ''}`),
+    ...order.items.map((item) => `• ${item.name}, ${item.label}, qty ${item.quantity}, ${frameName(item)}, ${item.mat === 'white' ? 'white mat' : 'no mat'}: ${rs(item.lineTotal)}${item.photoUrl ? `\n  Photo: ${absolute(publicUrl, item.photoUrl)}` : ''}`),
     `Subtotal ${rs(order.subtotal)}, delivery ${rs(order.deliveryFee)}, total ${rs(order.total)}`,
     `Payment: ${payment.label}`,
     '',

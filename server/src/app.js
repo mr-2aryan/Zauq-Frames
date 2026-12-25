@@ -7,12 +7,15 @@ import morgan from 'morgan';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
+import { imagesRouter } from './modules/images/images.routes.js';
+import { pageAssets } from './modules/seo/pageAssets.js';
+import { pageDataHtml } from './modules/seo/pageData.js';
 import { headHtml, renderPage, robotsTxt, sitemapXml } from './modules/seo/seo.js';
 import apiRouter from './routes/index.js';
 
 /** The built shop page (read once; a deploy restarts the server). */
-let template = null;
-const shopTemplate = async () => (template ??= await fs.promises.readFile(path.join(env.clientDistDir, 'index.html'), 'utf8'));
+let shopHtml = null;
+const shopTemplate = async () => (shopHtml ??= await fs.promises.readFile(path.join(env.clientDistDir, 'index.html'), 'utf8'));
 
 /** Builds the Express app. Kept separate from `server.js` so it can be tested without listening. */
 export function createApp() {
@@ -59,6 +62,9 @@ export function createApp() {
     }),
   );
 
+  // Small copies of the shop's pictures, made when first asked for.
+  app.use('/img', imagesRouter);
+
   app.use('/api', apiRouter);
 
   // For search engines: robots.txt and a sitemap built from the catalogue.
@@ -70,13 +76,16 @@ export function createApp() {
   if (env.isProduction && fs.existsSync(env.clientDistDir)) {
     app.use(express.static(env.clientDistDir, { index: false }));
     app.get('/{*splat}', async (req, res, next) => {
-      if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path.startsWith('/media')) return next();
+      if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path.startsWith('/media') || req.path.startsWith('/img')) return next();
       const page = await renderPage(req.path, req.query);
       if (page.redirect) return res.redirect(301, page.redirect);
-      const html = (await shopTemplate())
-        .replace(/<title>[\s\S]*?<\/title>/, headHtml(page.head))
+      const [template, assets, data] = await Promise.all([shopTemplate(), pageAssets(req.path), page.status === 200 ? pageDataHtml(req.path, req.query) : '']);
+      // Function replacements: a "$" in a name or a price is then just a "$".
+      const html = template
+        .replace(/<title>[\s\S]*?<\/title>/, () => `${headHtml(page.head)}\n    ${assets.head}`)
         .replace(/<meta name="description"[^>]*>/, '')
-        .replace('<div id="root"></div>', `<div id="root">${page.body}</div>`);
+        .replace('<div id="root"></div>', () => `<div id="root">${page.body}</div>`)
+        .replace('<!--page-->', () => `${assets.styles}${data}`);
       return res.status(page.status).type('html').set('Cache-Control', 'no-cache').send(html);
     });
   }

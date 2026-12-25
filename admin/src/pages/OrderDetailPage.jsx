@@ -8,6 +8,7 @@ import { Alert, Box, Button, Checkbox, Chip, Divider, FormControlLabel, MenuItem
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Framed, Loader, PageHeader, Section, StatusChip } from '../components/ui.jsx';
+import { color, glass } from '../design/tokens.js';
 import { api } from '../lib/api.js';
 import { dateTime, money, ORDER_STATUS, ORDER_STATUS_KEYS, PAYMENT_METHOD, whatsapp } from '../lib/format.js';
 import { useData, useUi } from '../lib/hooks.jsx';
@@ -19,7 +20,7 @@ function printSheet(order, withPrices) {
   const c = order.customer ?? {};
   const rows = order.items
     .map(
-      (i) => `<tr><td>${esc(i.quantity)} ×</td><td><b>${esc(i.name)}</b><br><span>${esc(i.label)} · ${esc(i.orientation)} · ${i.mat === 'white' ? 'white mat' : 'no mat'} · ${esc(i.finish ?? 'black')} frame${i.photoId ? ` · photo ${esc(i.photoId)}` : ''}</span></td>${withPrices ? `<td class="r">${esc(money(i.lineTotal))}</td>` : ''}</tr>`,
+      (i) => `<tr><td>${esc(i.quantity)} ×</td><td><b>${esc(i.name)}</b><br><span>${esc(i.label)} · ${esc(i.orientation)} · ${i.mat === 'white' ? 'white mat' : 'no mat'} · ${esc(i.finish ?? 'black')} ${i.style === 'box' ? 'box ' : ''}frame${i.photoId ? ` · photo ${esc(i.photoId)}` : ''}</span></td>${withPrices ? `<td class="r">${esc(money(i.lineTotal))}</td>` : ''}</tr>`,
     )
     .join('');
   const totals = withPrices
@@ -134,11 +135,11 @@ function Notes({ order, onSaved }) {
   };
   return (
     <Stack spacing={1.5}>
-      {(order.adminNotes ?? []).length === 0 && <Typography color="text.secondary">No notes yet. Only admins see these.</Typography>}
+      {(order.adminNotes ?? []).length === 0 && <Typography color="textSecondary">No notes yet. Only admins see these.</Typography>}
       {(order.adminNotes ?? []).map((n, i) => (
-        <Box key={i} sx={{ p: 1.5, bgcolor: 'rgba(255,255,255,.5)', border: '1px solid rgba(38,44,20,.08)', borderRadius: 2 }}>
+        <Box key={i} sx={{ p: 1.5, ...glass.well, borderRadius: '14px' }}>
           <Typography sx={{ whiteSpace: 'pre-wrap' }}>{n.text}</Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="textSecondary">
             {n.by} · {dateTime(n.at)}
           </Typography>
         </Box>
@@ -204,19 +205,19 @@ export default function OrderDetailPage() {
                 This order is in the recycle bin (moved by {order.deletedBy} on {dateTime(order.deletedAt)}).
               </Alert>
             )}
-            <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: '1.5fr 1fr' }, alignItems: 'start' }}>
-              <Stack spacing={3}>
+            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: '1.5fr 1fr' }, alignItems: 'start' }}>
+              <Stack spacing={2}>
                 <Section title="Frames" action={<StatusChip status={order.status} size="medium" />}>
                   <Stack divider={<Divider />} spacing={2}>
                     {order.items.map((item, i) => (
                       <Stack key={i} direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-                        <Framed src={item.art ?? item.photoUrl ?? item.image} size={64} mat={item.mat === 'white'} landscape={item.orientation === 'landscape'} />
+                        <Framed src={item.art ?? item.photoUrl ?? item.image} size={64} mat={item.mat === 'white'} landscape={item.orientation === 'landscape'} finish={item.finish} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
-                          <Typography sx={{ fontWeight: 800 }}>{item.name}</Typography>
-                          <Typography variant="body2" color="text.secondary">
-                            {item.label} · {item.orientation} · {item.mat === 'white' ? 'white mat' : 'no mat'} · {item.finish ?? 'black'} frame
+                          <Typography sx={{ fontWeight: 600 }}>{item.name}</Typography>
+                          <Typography variant="body2" color="textSecondary">
+                            {item.label} · {item.orientation} · {item.mat === 'white' ? 'white mat' : 'no mat'} · {item.finish ?? 'black'} {item.style === 'box' ? 'box ' : ''}frame
                           </Typography>
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography variant="body2" color="textSecondary">
                             {item.quantity} × {money(item.unitPrice)}
                           </Typography>
                           {item.photoUrl && (
@@ -225,29 +226,29 @@ export default function OrderDetailPage() {
                             </Button>
                           )}
                         </Box>
-                        <Typography sx={{ fontWeight: 800 }}>{money(item.lineTotal)}</Typography>
+                        <Typography sx={{ fontWeight: 600 }}>{money(item.lineTotal)}</Typography>
                       </Stack>
                     ))}
                   </Stack>
                   <Divider sx={{ my: 2 }} />
                   <Stack spacing={0.5} sx={{ ml: 'auto', maxWidth: 320 }}>
                     <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                      <Typography color="text.secondary">Subtotal</Typography>
+                      <Typography color="textSecondary">Subtotal</Typography>
                       <Typography>{money(order.subtotal)}</Typography>
                     </Stack>
                     {saved > 0 && (
                       <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                        <Typography color="text.secondary">{order.promotion?.label ?? 'Promotion'} (already applied)</Typography>
+                        <Typography color="textSecondary">{order.promotion?.label ?? 'Promotion'} (already applied)</Typography>
                         <Typography color="success.main">−{money(saved)}</Typography>
                       </Stack>
                     )}
                     <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                      <Typography color="text.secondary">Delivery</Typography>
+                      <Typography color="textSecondary">Delivery</Typography>
                       <Typography>{money(order.deliveryFee)}</Typography>
                     </Stack>
                     <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                      <Typography sx={{ fontWeight: 800 }}>Total</Typography>
-                      <Typography sx={{ fontWeight: 800, fontSize: 18 }}>{money(order.total)}</Typography>
+                      <Typography sx={{ fontWeight: 600 }}>Total</Typography>
+                      <Typography sx={{ fontWeight: 600, fontSize: 18 }}>{money(order.total)}</Typography>
                     </Stack>
                   </Stack>
                 </Section>
@@ -255,8 +256,8 @@ export default function OrderDetailPage() {
                 <Section title="Payment">
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' }, justifyContent: 'space-between' }}>
                     <Box>
-                      <Typography sx={{ fontWeight: 700 }}>{PAYMENT_METHOD[order.paymentMethod ?? 'cod']}</Typography>
-                      <Typography variant="body2" color="text.secondary">
+                      <Typography sx={{ fontWeight: 600 }}>{PAYMENT_METHOD[order.paymentMethod ?? 'cod']}</Typography>
+                      <Typography variant="body2" color="textSecondary">
                         {order.paymentStatus === 'paid' ? `Paid${order.paidAt ? ` · marked ${dateTime(order.paidAt)}` : ''}` : order.paymentMethod === 'bank' ? 'Waiting for the transfer — details are sent on WhatsApp.' : `Collect ${money(order.total)} on delivery.`}
                       </Typography>
                     </Box>
@@ -269,20 +270,20 @@ export default function OrderDetailPage() {
                 </Section>
               </Stack>
 
-              <Stack spacing={3}>
+              <Stack spacing={2}>
                 <Section title="Update status">
                   <StatusForm key={order.updatedAt} order={order} couriers={couriers} onSaved={replace} />
                 </Section>
 
                 <Section title="Customer">
-                  <Typography sx={{ fontWeight: 800 }}>{c.name}</Typography>
+                  <Typography sx={{ fontWeight: 600 }}>{c.name}</Typography>
                   <Typography sx={{ whiteSpace: 'pre-line', mt: 0.5 }}>
                     {c.address}
                     {'\n'}
                     {c.city}
                   </Typography>
                   <Typography sx={{ mt: 1 }}>{c.phone}</Typography>
-                  {c.email && <Typography color="text.secondary">{c.email}</Typography>}
+                  {c.email && <Typography color="textSecondary">{c.email}</Typography>}
                   {c.notes && (
                     <Alert severity="info" sx={{ mt: 1.5 }}>
                       <b>Their note:</b> {c.notes}
@@ -309,28 +310,26 @@ export default function OrderDetailPage() {
                         Open tracking
                       </Button>
                     )}
-                    {order.shipping.shippedAt && <Typography variant="body2" color="text.secondary">Shipped {dateTime(order.shipping.shippedAt)}</Typography>}
-                    {order.shipping.deliveredAt && <Typography variant="body2" color="text.secondary">Delivered {dateTime(order.shipping.deliveredAt)}</Typography>}
+                    {order.shipping.shippedAt && <Typography variant="body2" color="textSecondary">Shipped {dateTime(order.shipping.shippedAt)}</Typography>}
+                    {order.shipping.deliveredAt && <Typography variant="body2" color="textSecondary">Delivered {dateTime(order.shipping.deliveredAt)}</Typography>}
                   </Section>
                 )}
 
                 <Section title="History">
-                  <Stack spacing={1.5}>
+                  <Box sx={{ position: 'relative', pl: 2.75, '&::before': { content: '""', position: 'absolute', left: 5, top: 8, bottom: 8, width: 2, borderRadius: 2, bgcolor: 'var(--track)' } }}>
                     {[...(order.history ?? [])].reverse().map((h, i) => (
-                      <Stack key={i} direction="row" spacing={1.5}>
-                        <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: i === 0 ? 'primary.main' : 'divider', mt: 0.8, flex: 'none' }} />
-                        <Box>
-                          <Typography sx={{ fontWeight: 700 }}>{ORDER_STATUS[h.status]?.label ?? h.status}</Typography>
-                          <Typography variant="caption" color="text.secondary">
+                      <Box key={i} sx={{ position: 'relative', pb: 1.75, '&:last-child': { pb: 0 } }}>
+                        <Box sx={{ position: 'absolute', left: -22, top: 5, width: 12, height: 12, borderRadius: '50%', bgcolor: 'background.paper', boxShadow: `inset 0 0 0 3px ${i === 0 ? color.accent : color.inkFaint}` }} />
+                          <Typography sx={{ fontWeight: 600 }}>{ORDER_STATUS[h.status]?.label ?? h.status}</Typography>
+                          <Typography variant="caption" color="textSecondary">
                             {dateTime(h.at)}
                             {h.by ? ` · ${h.by}` : ' · by the customer'}
                             {h.notified ? ' · customer emailed' : ''}
                           </Typography>
                           {h.note && <Typography variant="body2">{h.note}</Typography>}
-                        </Box>
-                      </Stack>
+                      </Box>
                     ))}
-                  </Stack>
+                  </Box>
                 </Section>
               </Stack>
             </Box>

@@ -6,7 +6,7 @@ import { Alert, Box, Button, Chip, Collapse, FormControlLabel, MenuItem, Stack, 
 import { useState } from 'react';
 import { useAuth } from '../auth.jsx';
 import { Loader, PageHeader, Section } from '../components/ui.jsx';
-import { color, font, radius } from '../design/tokens.js';
+import { color, font, glass, radius } from '../design/tokens.js';
 import { api, ApiError } from '../lib/api.js';
 import { ORDER_STATUS } from '../lib/format.js';
 import { useData, useUi } from '../lib/hooks.jsx';
@@ -29,8 +29,7 @@ function Code({ children }) {
         m: 0,
         p: 1.5,
         borderRadius: `${radius.sm}px`,
-        bgcolor: 'rgba(31,38,16,.06)',
-        border: `1px solid ${color.line}`,
+        ...glass.well,
         fontFamily: font.mono,
         fontSize: 13,
         lineHeight: 1.6,
@@ -47,7 +46,7 @@ function Code({ children }) {
 function Row({ label, children, warn }) {
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '170px minmax(0, 1fr)' }, gap: { xs: 0.25, sm: 2 }, py: 1.1, borderTop: `1px solid ${color.line}` }}>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {label}
       </Typography>
       <Typography variant="body2" sx={{ fontWeight: 600, wordBreak: 'break-word', color: warn ? 'warning.dark' : 'text.primary' }}>
@@ -109,7 +108,7 @@ function OrderAlerts({ alerts, configured }) {
         <FormControlLabel
           sx={{ mr: 0, ml: 0.5, flex: 'none' }}
           control={<Switch checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />}
-          label={<Typography component="span" variant="body2" sx={{ fontWeight: 700 }}>{enabled ? 'On' : 'Off'}</Typography>}
+          label={<Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>{enabled ? 'On' : 'Off'}</Typography>}
         />
       }
     >
@@ -142,7 +141,7 @@ function OrderAlerts({ alerts, configured }) {
             {busy === 'sample' ? 'Sending…' : 'Send me a sample'}
           </Button>
           {!configured && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               Alerts start once the mail server below is set up.
             </Typography>
           )}
@@ -228,7 +227,7 @@ function EmailSettings({ settings }) {
               {checking ? 'Checking…' : 'Check connection'}
             </Button>
             {!configured && (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 Add the settings below first.
               </Typography>
             )}
@@ -278,31 +277,31 @@ function EmailSettings({ settings }) {
       >
         <Stack spacing={2}>
           <Box>
-            <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.75 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.75 }}>
               1. On the server (in MobaXterm), open the settings file:
             </Typography>
             <Code>nano /var/www/zauq-frames/server/.env</Code>
           </Box>
           <Box>
-            <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.75 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.75 }}>
               2. Add these lines with your mail account’s details (this example is a Gmail account):
             </Typography>
             <Code>{ENV_EXAMPLE}</Code>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+            <Typography variant="body2" color="textSecondary" sx={{ mt: 0.75 }}>
               For Gmail, SMTP_PASS is an App Password (Google Account → Security → 2-Step Verification → App passwords), not your normal password. Another
               provider gives you its own SMTP server, port, username and password: use those. Port 465 needs SMTP_SECURE=true; port 587 needs false. Save with
               Ctrl+O, Enter, then Ctrl+X.
             </Typography>
           </Box>
           <Box>
-            <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.75 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.75 }}>
               3. Restart the shop so it reads the new settings:
             </Typography>
             <Code>sudo systemctl restart zauq-frames</Code>
           </Box>
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <CheckCircleOutlineIcon fontSize="small" color="success" />
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               4. Reload this page, press Check connection, then send yourself a test email.
             </Typography>
           </Stack>

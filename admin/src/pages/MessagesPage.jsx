@@ -24,7 +24,8 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
-import { EmptyState, Loader, PageHeader } from '../components/ui.jsx';
+import { EmptyState, Loader, PageHeader, TabLabel } from '../components/ui.jsx';
+import { glass, tones } from '../design/tokens.js';
 import { api } from '../lib/api.js';
 import { ago, dateTime, whatsapp } from '../lib/format.js';
 import { useData, useUi } from '../lib/hooks.jsx';
@@ -62,21 +63,12 @@ function countFor(counts, key) {
   return counts[key] ?? 0;
 }
 
-function TabLabel({ label, count }) {
-  return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-      <span>{label}</span>
-      {count != null && <Chip size="small" label={count} sx={{ height: 20, fontSize: 12 }} />}
-    </Stack>
-  );
-}
-
 const firstName = (name) => String(name ?? '').trim().split(/\s+/)[0] || 'there';
 
 function Contact({ label, children }) {
   return (
     <Box sx={{ minWidth: 0 }}>
-      <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+      <Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
         {label}
       </Typography>
       <Typography component="div" variant="body2" sx={{ wordBreak: 'break-word', fontWeight: 600 }}>
@@ -101,29 +93,22 @@ function MessageItem({ message, expanded, busy, onToggle, onStatus, onReplied, o
       disableGutters
       elevation={0}
       slotProps={{ transition: { unmountOnExit: true } }}
-      sx={{
-        border: '1px solid',
-        borderColor: isNew ? 'secondary.main' : 'divider',
-        borderRadius: 3,
-        overflow: 'hidden',
-        '&::before': { display: 'none' },
-        '&:first-of-type, &:last-of-type': { borderRadius: 3 },
-      }}
+      sx={{ boxShadow: isNew ? `var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, ${tones.orange.dot} 55%, transparent)` : undefined }}
     >
       <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: { xs: 1.5, sm: 2.5 }, '& .MuiAccordionSummary-content': { minWidth: 0, my: 1.5 } }}>
         <Stack spacing={0.5} sx={{ minWidth: 0, width: '100%' }}>
           <Stack useFlexGap direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
-            <Typography sx={{ fontWeight: isNew ? 800 : 700 }}>{message.name}</Typography>
+            <Typography sx={{ fontWeight: isNew ? 650 : 500 }}>{message.name}</Typography>
             <Chip size="small" label={TOPICS[message.topic] ?? message.topic} variant="outlined" />
             <Chip size="small" label={status.label} color={status.color} variant={status.variant} />
             <Tooltip title={dateTime(message.createdAt)}>
-              <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto', whiteSpace: 'nowrap' }}>
+              <Typography variant="caption" color="textSecondary" sx={{ ml: 'auto', whiteSpace: 'nowrap' }}>
                 {ago(message.createdAt)}
               </Typography>
             </Tooltip>
           </Stack>
           {!expanded && (
-            <Typography variant="body2" color="text.secondary" noWrap>
+            <Typography variant="body2" color="textSecondary" noWrap>
               {message.message}
             </Typography>
           )}
@@ -131,7 +116,7 @@ function MessageItem({ message, expanded, busy, onToggle, onStatus, onReplied, o
       </AccordionSummary>
       <AccordionDetails sx={{ px: { xs: 1.5, sm: 2.5 }, pb: 2.5, pt: 0 }}>
         <Stack spacing={2}>
-          <Typography sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', bgcolor: 'rgba(255,255,255,.6)', border: '1px solid rgba(38,44,20,.08)', borderRadius: 2, p: 2 }}>{message.message}</Typography>
+          <Typography sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', ...glass.well, borderRadius: '16px', p: 2 }}>{message.message}</Typography>
 
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2 }}>
             <Contact label="Phone">
@@ -297,7 +282,7 @@ export default function MessagesPage() {
       <PageHeader title="Messages" subtitle="Messages sent from the contact form in the shop. Open one to read it and reply on WhatsApp or by email." />
 
       <Card sx={{ mb: 2 }}>
-        <Box sx={{ px: { xs: 1, sm: 2 } }}>
+        <Box sx={{ p: 1.75 }}>
           <Tabs
             value={tab}
             onChange={(_e, value) => {

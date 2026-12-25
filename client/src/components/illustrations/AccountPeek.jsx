@@ -1,3 +1,4 @@
+import { Img } from '@/components/ui';
 import { ORDER_STEPS } from '@/features/orders';
 import { cn } from '@/utils/cn';
 import styles from './AccountPeek.module.css';
@@ -21,7 +22,7 @@ export function AccountPeek({ children }) {
   return (
     <div ref={ref} className={cn(styles.stage, !running && styles.paused, still && styles.still)}>
       <div className={cn(styles.peek, styles.order)} aria-hidden="true">
-        <img src="/images/art/clock-tower.jpg" alt="" />
+        <Img src="/images/art/clock-tower.jpg" sizes="60px" alt="" />
         <span className={styles.orderText}>
           <small>Order ZQ-4F9A1C7B2E</small>
           <strong key={current.status} className={styles.status}>

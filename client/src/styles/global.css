@@ -139,6 +139,12 @@ textarea {
   animation: fade-in 0.5s ease backwards;
 }
 
+/* The page is taking the place of the server's plain one: no fading in what was already there. */
+html[data-instant] [data-reveal],
+html[data-instant] img {
+  opacity: 1;
+}
+
 /* Scroll reveal: [data-reveal] elements animate in the first time they scroll into view. */
 .reveal-ready [data-reveal]:not([data-revealed]) {
   opacity: 0;

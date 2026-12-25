@@ -10,7 +10,7 @@ export function FrameBuilderSection() {
   const { status, catalog, error, reload } = useCatalog();
 
   return (
-    <Section id="builder" aria-labelledby={headingId}>
+    <Section id="builder" aria-labelledby={headingId} className={styles.section}>
       <SectionHeader id={headingId} title="Create your custom frame" description="Upload a photo, see it framed instantly, and choose a size." />
       <Panel tone="outline" className={styles.panel}>
         {status === 'success' ? (

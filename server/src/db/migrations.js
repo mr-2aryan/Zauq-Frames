@@ -82,4 +82,47 @@ export const MIGRATIONS = [
       create unique index blog_posts_slug on blog_posts ((data->>'slug'));
     `,
   },
+  {
+    // A seventh size, 6 × 8 in: added to the price list (unless it is there already) and to
+    // the blog posts that count or list the sizes.
+    id: '005_size_6x8',
+    sql: `
+      update settings
+      set data = jsonb_set(data, '{value,sizes}', '[{"id": "6x8", "width": 6, "height": 8, "salePrice": 1250, "description": "Our smallest: desks, shelves and gifts."}]'::jsonb || (data->'value'->'sizes')),
+          updated_at = now()
+      where data->>'key' = 'frames'
+        and not (data->'value'->'sizes') @> '[{"id": "6x8"}]'::jsonb;
+
+      update blog_posts
+      set data = replace(replace(replace(replace(data::text, 'six sizes', 'seven sizes'), 'Six sizes', 'Seven sizes'),
+                         '[["8 × 10 in", "20 × 25 cm"', '[["6 × 8 in", "15 × 20 cm", "Our smallest: desks, shelves and gifts"], ["8 × 10 in", "20 × 25 cm"'),
+                         '[["8 × 10 in", "1200 × 1500 or more"', '[["6 × 8 in", "900 × 1200 or more"], ["8 × 10 in", "1200 × 1500 or more"')::jsonb,
+          updated_at = now()
+      where data::text ~ '[Ss]ix sizes';
+    `,
+  },
+  {
+    // 6 × 8 in starts at Rs 1,200, not 1,250 (a price already changed in the admin stays).
+    id: '006_size_6x8_price',
+    sql: `
+      update settings
+      set data = jsonb_set(data, '{value,sizes}', (
+            select jsonb_agg(case when size @> '{"id": "6x8", "salePrice": 1250}'::jsonb then jsonb_set(size, '{salePrice}', '1200') else size end order by place)
+            from jsonb_array_elements(data->'value'->'sizes') with ordinality as list(size, place))),
+          updated_at = now()
+      where data->>'key' = 'frames'
+        and (data->'value'->'sizes') @> '[{"id": "6x8", "salePrice": 1250}]'::jsonb;
+    `,
+  },
+  {
+    // The 6 × 8 in the size guide's advice too, not only in its table.
+    id: '007_size_6x8_advice',
+    sql: `
+      update blog_posts
+      set data = replace(replace(data::text, 'Shelves and desks: 8 × 10, propped', 'Shelves and desks: 6 × 8 or 8 × 10, propped'),
+                         'Above a bedside table, an 8 × 10 or 12 × 16 is plenty.', 'Above a bedside table, an 8 × 10 or 12 × 16 is plenty; on a desk or shelf, a 6 × 8.')::jsonb,
+          updated_at = now()
+      where data::text like '%Shelves and desks: 8 × 10, propped%';
+    `,
+  },
 ];

@@ -38,7 +38,7 @@ The site uses the **Olive Market** design (concept D): olive `#3E4A1F`, Urbanist
 ## Products, prices and the promotion
 
 - **Products and collections:** edit `server/src/modules/products/products.catalog.js`. Each piece has a name, description, collection and images (stored in `client/public/images/products/`). Set `featured: true` to show it on the home page, and `badge` (e.g. `'New'`) to label its card.
-- **Prices:** edit `FRAME_SIZES` in `server/src/modules/frames/frames.catalog.js`. Every shop piece and every custom frame comes in all five sizes; `salePrice` is what customers pay for that size (Rs 1,500 / 2,000 / 2,200 / 2,500 / 4,000) and the struck-through list price is worked out from it.
+- **Prices:** edit `FRAME_SIZES` in `server/src/modules/frames/frames.catalog.js`. Every shop piece and every custom frame comes in all seven sizes; `salePrice` is what customers pay for that size (Rs 1,200 / 1,500 / 2,000 / 2,200 / 2,500 / 4,000 / 8,500) and the struck-through list price is worked out from it.
 - **Promotion:** `PROMOTION.percentOff` in the same file (currently 15). It is applied everywhere: product cards, the top bar, the cart and the server's order totals. Set it to `0` to switch it off.
 
 ## Scripts (run from the project root)

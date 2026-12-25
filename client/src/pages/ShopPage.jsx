@@ -60,7 +60,7 @@ export default function ShopPage() {
 
   const title = q ? `Results for “${q}”` : single ? single.name : 'Shop all frames';
   // The hero writes its own line for the whole shop; collections and searches get theirs.
-  const description = q ? 'Pieces matching your search. Every one comes framed, in six sizes.' : single?.description;
+  const description = q ? 'Pieces matching your search. Every one comes framed, in seven sizes.' : single?.description;
   const shopHead = usePageHead('shop');
   // Search results aren't pages for search engines; collections and the whole shop are.
   const head = q

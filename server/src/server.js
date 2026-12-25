@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { closeDb, initDatabase } from './db/index.js';
+import { prepareImages } from './modules/images/images.routes.js';
 
 fs.mkdirSync(env.uploadDir, { recursive: true });
 
@@ -21,6 +22,8 @@ const server = app.listen(env.port, (error) => {
     process.exit(1);
   }
   console.log(`Zauq Frames API running at http://localhost:${env.port} (${env.nodeEnv})`);
+  // Once the site is up and the first visitors are served.
+  if (env.isProduction) setTimeout(prepareImages, 15_000).unref();
 });
 
 const shutdown = (signal) => {

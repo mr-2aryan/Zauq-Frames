@@ -9,9 +9,9 @@ import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { Alert, Box, Button, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useAuth } from '../auth.jsx';
-import { glass, radius } from '../design/tokens.js';
+import { AppearanceSwitch } from '../components/Layout.jsx';
+import { font, glass, radius, tones } from '../design/tokens.js';
 
-const CREAM = '#f4f3ee';
 const BRASS = '#c9a45c';
 
 const hangIn = keyframes`
@@ -36,7 +36,7 @@ function WallFrame({ src, w, h, top, left, tilt = 0, delay = 0 }) {
         height: `${h}em`,
         '--tilt': `${tilt}deg`,
         transform: `rotate(${tilt}deg)`,
-        bgcolor: '#121409',
+        bgcolor: '#141312',
         p: '0.55em',
         borderRadius: '0.12em',
         boxShadow: '0 1.6em 2.4em -0.6em rgba(0,0,0,.55), 0 0.3em 0.6em rgba(0,0,0,.35), inset 0 0 0 0.06em rgba(255,255,255,.06)',
@@ -76,12 +76,11 @@ function GalleryWall({ size }) {
   );
 }
 
-function Logo({ light = false }) {
-  const color = light ? CREAM : 'text.primary';
+function Logo() {
   return (
     <Stack spacing={0.25} sx={{ alignItems: 'flex-start' }}>
-      <Typography sx={{ color, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, letterSpacing: '0.16em', fontSize: 26, lineHeight: 1 }}>ZAUQ</Typography>
-      <Typography sx={{ color: light ? BRASS : 'primary.main', fontSize: 9.5, fontWeight: 800, letterSpacing: '0.42em' }}>STUDIO ADMIN</Typography>
+      <Typography sx={{ color: 'text.primary', fontFamily: font.display, fontWeight: 800, letterSpacing: '0.16em', fontSize: 26, lineHeight: 1 }}>ZAUQ</Typography>
+      <Typography sx={{ color: tones.brass.ink, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.42em' }}>STUDIO ADMIN</Typography>
     </Stack>
   );
 }
@@ -110,10 +109,10 @@ export default function LoginPage() {
       <Box
         component="aside"
         sx={{
-          position: 'relative',
+          ...glass.card,
           overflow: 'hidden',
           borderRadius: `${radius.xl}px`,
-          boxShadow: '0 30px 70px -30px rgba(20,24,8,.6), inset 0 1px 0 rgba(255,255,255,.08)',
+          animation: 'zq-rise .9s var(--smooth) backwards',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -121,41 +120,33 @@ export default function LoginPage() {
           px: { xs: 3, md: 6 },
           pt: { xs: 3, md: 6 },
           pb: { xs: 3, md: 6 },
-          background: 'radial-gradient(90% 70% at 30% 20%, #4a5726 0%, #2f3817 55%, #232a10 100%)',
-          '&::after': {
-            // A faint plaster texture, so the wall doesn't look flat.
-            content: '""',
-            position: 'absolute',
-            inset: 0,
-            opacity: 0.08,
-            backgroundImage: 'radial-gradient(rgba(255,255,255,.5) 0.6px, transparent 0.6px)',
-            backgroundSize: '5px 5px',
-            pointerEvents: 'none',
-          },
         }}
       >
         <Box sx={{ position: 'relative', zIndex: 1 }}>
-          <Logo light />
+          <Logo />
         </Box>
         <Box sx={{ position: 'relative', zIndex: 1, py: { xs: 2, md: 0 } }}>
           <GalleryWall size={{ xs: 'min(2.7vw, 11px)', sm: '11px', md: 'clamp(11px, 1.15vw, 17px)' }} />
         </Box>
         <Box sx={{ position: 'relative', zIndex: 1, display: { xs: 'none', md: 'block' }, maxWidth: 440 }}>
-          <Typography sx={{ color: CREAM, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 'clamp(1.4rem, 2vw, 1.9rem)', lineHeight: 1.2, letterSpacing: '-0.01em' }}>
+          <Typography sx={{ color: 'text.primary', fontFamily: font.display, fontWeight: 700, fontSize: 'clamp(1.4rem, 2vw, 1.9rem)', lineHeight: 1.2, letterSpacing: '-0.01em' }}>
             Every frame that leaves the studio starts here.
           </Typography>
-          <Typography sx={{ color: 'rgba(244,243,238,.62)', mt: 1.25, fontSize: 14.5 }}>Orders, pieces, prices and customers — all in one place.</Typography>
+          <Typography sx={{ color: 'text.secondary', mt: 1.25, fontSize: 14.5 }}>Orders, pieces, prices and customers — all in one place.</Typography>
         </Box>
       </Box>
 
       {/* Sign-in form */}
-      <Box component="main" sx={{ display: 'grid', placeItems: 'center', px: { xs: 0, sm: 3 }, py: { xs: 0, md: 6 } }}>
-        <Box sx={{ width: '100%', maxWidth: 440, ...glass.raised, borderRadius: `${radius.xl}px`, p: { xs: 3, sm: 4.5 } }}>
-          <Typography sx={{ color: 'secondary.main', fontWeight: 800, fontSize: 12, letterSpacing: '0.2em', mb: 1 }}>WELCOME BACK</Typography>
+      <Box component="main" sx={{ position: 'relative', display: 'grid', placeItems: 'center', px: { xs: 0, sm: 3 }, py: { xs: 0, md: 6 } }}>
+        <Box sx={{ position: 'absolute', top: { xs: 10, md: 4 }, right: { xs: 10, md: 4 }, zIndex: 2 }}>
+          <AppearanceSwitch />
+        </Box>
+        <Box sx={{ width: '100%', maxWidth: 440, ...glass.card, borderRadius: '28px', p: { xs: 3, sm: 4.5 }, animation: 'zq-rise .9s var(--smooth) .1s backwards' }}>
+          <Typography sx={{ color: tones.terra.ink, fontWeight: 600, fontSize: 13.5, mb: 0.75 }}>Welcome back</Typography>
           <Typography variant="h1" sx={{ fontSize: { xs: '2rem', sm: '2.3rem' }, lineHeight: 1.1 }}>
             Sign in to the studio
           </Typography>
-          <Typography color="text.secondary" sx={{ mt: 1, mb: 3.5 }}>
+          <Typography color="textSecondary" sx={{ mt: 1, mb: 3.5 }}>
             For the Zauq Frames team only.
           </Typography>
 
@@ -226,14 +217,14 @@ export default function LoginPage() {
                 },
               }}
             />
-            <Button type="submit" variant="contained" size="large" fullWidth disabled={state.busy} endIcon={state.busy ? null : <ArrowForwardIcon />} sx={{ py: 1.5, fontSize: 16 }}>
+            <Button type="submit" variant="contained" size="large" fullWidth disabled={state.busy} endIcon={state.busy ? null : <ArrowForwardIcon />} sx={{ minHeight: 50 }}>
               {state.busy ? 'Signing in…' : 'Sign in'}
             </Button>
           </Stack>
 
           <Stack direction="row" spacing={1} sx={{ mt: 3, alignItems: 'center', justifyContent: 'center' }}>
             <ShieldOutlinedIcon sx={{ color: 'text.secondary', fontSize: 16 }} />
-            <Typography variant="body2" color="text.secondary" sx={{ fontSize: 13 }}>
+            <Typography variant="body2" color="textSecondary" sx={{ fontSize: 13 }}>
               Private area · every sign-in is recorded
             </Typography>
           </Stack>

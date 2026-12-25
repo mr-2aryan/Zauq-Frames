@@ -475,18 +475,18 @@ export function createScene({ canvas, pieces, active: initialActive, layout: ini
     };
     if (piece.image) {
       artMaterial.color.set(WAITING_ART);
-      loader.load(
-        piece.image,
-        (texture) => {
-          if (disposed) return texture.dispose();
-          artMaterial.color.set(0xffffff);
-          setArt(texture);
-          markLoaded();
-          return undefined;
-        },
-        undefined,
-        markLoaded,
-      );
+      const show = (texture) => {
+        if (disposed) return texture.dispose();
+        artMaterial.color.set(0xffffff);
+        setArt(texture);
+        markLoaded();
+        return undefined;
+      };
+      // The small copy; if it can't be had, the original.
+      loader.load(piece.image, show, undefined, () => {
+        if (piece.original && piece.original !== piece.image) loader.load(piece.original, show, undefined, markLoaded);
+        else markLoaded();
+      });
     } else {
       const texture = canvasTexture(600, 800, drawCustomArt);
       setArt(texture);

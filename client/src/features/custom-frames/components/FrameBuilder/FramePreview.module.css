@@ -1,12 +1,14 @@
 .stage {
   position: relative;
   flex: 1 1 420px;
+  /* As tall as the steps beside it; the frame then fits itself inside. */
+  container-type: size;
   min-width: 0;
-  min-height: 600px;
+  min-height: 420px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 64px 24px;
+  padding: 60px 20px 48px;
   border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
@@ -35,14 +37,17 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  max-width: 100%;
-  padding: 28px;
-  border: 14px solid #121110;
+  width: min(var(--w), 100cqh * var(--ratio), 100cqw);
+  padding: 22px;
+  /* Thicker on the big sizes (--edge) and in the chosen colour (--face), both set by the component. */
+  border: var(--edge, 14px) solid #121110;
+  border-image: var(--face, var(--finish-black)) 1;
   background: #ffffff;
   box-shadow: var(--shadow-frame);
   text-align: center;
   transition:
     width 0.3s ease,
+    border-width 0.3s ease,
     aspect-ratio 0.3s ease;
 }
 
@@ -86,19 +91,18 @@
   pointer-events: none;
 }
 
-/* With a white mat: the photo sits inside a white border (an eighth of the frame's
-   width), with the fine bevelled edge of a cut mat. */
+/* With a white mat: the photo sits inside a white border, with the fine bevelled edge
+   of a cut mat. The border is the same on every size and on all four sides. */
 .matted {
-  container-type: inline-size;
+  --mat: 26px;
 }
 
-/* An image doesn't stretch between its edges, so its size is set outright:
-   the same mat (12% of the frame's width) on all four sides. */
+/* An image doesn't stretch between its edges, so its size is set outright. */
 .matted .photo {
-  top: 12cqi;
-  left: 12cqi;
-  width: calc(100% - 24cqi);
-  height: calc(100% - 24cqi);
+  top: var(--mat);
+  left: var(--mat);
+  width: calc(100% - 2 * var(--mat));
+  height: calc(100% - 2 * var(--mat));
   box-shadow:
     0 0 0 1px #e4dfd2,
     0 0 0 3px #f6f3ea;
@@ -112,13 +116,61 @@
 .matted.empty::after {
   content: '';
   position: absolute;
-  inset: 12cqi;
+  inset: var(--mat);
   border: 2px dashed #a3a891;
   pointer-events: none;
 }
 
-@media (max-width: 640px) {
-  .stage {
-    min-height: 460px;
-  }
+/* A box frame is deep: a slim face, then the four inner walls going back to the picture.
+   One light, from the top left, decides everything: which walls are lit, where the frame's
+   shadow falls on the picture, and where its own shadow falls on the wall behind. */
+.boxed {
+  --wall: 9px;
+  box-shadow:
+    1px 2px 3px rgba(28, 25, 18, 0.34),
+    5px 9px 14px rgba(28, 25, 18, 0.2),
+    16px 28px 46px -4px rgba(28, 25, 18, 0.32);
+}
+
+.boxed.matted {
+  --mat: calc(26px + var(--wall));
+}
+
+.boxed:not(.matted) .photo {
+  top: var(--wall);
+  left: var(--wall);
+  width: calc(100% - 2 * var(--wall));
+  height: calc(100% - 2 * var(--wall));
+}
+
+/* The inner walls, meeting in mitred corners. The top and left ones face away from the
+   light; the bottom and right ones catch it. */
+.boxed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: var(--wall) solid;
+  border-color: #0c0b0b #383530 #47433d #171615;
+  /* The edge of the face, catching a little light. */
+  outline: 1px solid rgba(255, 255, 255, 0.13);
+  outline-offset: -1px;
+  pointer-events: none;
+}
+
+/* The shadow the top and left walls throw on the picture, and the soft darkening where
+   the picture meets the walls. */
+.boxed .shade {
+  position: absolute;
+  inset: var(--wall);
+  z-index: 1;
+  box-shadow:
+    inset 3px 4px 4px rgba(20, 16, 10, 0.34),
+    inset 9px 13px 16px -5px rgba(20, 16, 10, 0.36),
+    inset 0 0 5px rgba(20, 16, 10, 0.22);
+  pointer-events: none;
+}
+
+.boxed.empty:not(.matted) {
+  outline-offset: -34px;
 }

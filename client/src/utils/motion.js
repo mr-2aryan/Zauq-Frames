@@ -8,9 +8,21 @@
  *   products) without any per-component code.
  * - Image fade: images fade in once loaded instead of popping in.
  *
+ * - A quick start: when the server's plain page is already on screen (`instant`), what
+ *   replaces it appears in place, without fading or rising in again.
+ *
  * Both are skipped when the visitor prefers reduced motion, and without
  * JavaScript everything simply shows.
  */
+
+/** How long a quick start lasts: enough for the first render and its pictures. */
+const INSTANT_MS = 1200;
+let instantUntil = 0;
+
+/** During a quick start an element takes its place without its animation (set on the element, so it never plays later). */
+const placeInstantly = (element) => {
+  if (performance.now() < instantUntil) element.style.animation = 'none';
+};
 
 const REVEAL_SELECTOR = '[data-reveal]:not([data-revealed])';
 
@@ -21,6 +33,7 @@ function initReveal(root) {
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
+        placeInstantly(entry.target);
         entry.target.setAttribute('data-revealed', '');
         observer.unobserve(entry.target);
       });
@@ -45,15 +58,22 @@ function initImageFade(root) {
   root.classList.add('image-fade');
   // `load` and `error` don't bubble, so listen in the capture phase.
   const markLoaded = (event) => {
-    if (event.target instanceof HTMLImageElement) event.target.setAttribute('data-loaded', '');
+    if (!(event.target instanceof HTMLImageElement)) return;
+    placeInstantly(event.target);
+    event.target.setAttribute('data-loaded', '');
   };
   document.addEventListener('load', markLoaded, true);
   document.addEventListener('error', markLoaded, true);
 }
 
-export function initMotion() {
+export function initMotion({ instant = false } = {}) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const root = document.documentElement;
+  if (instant) {
+    instantUntil = performance.now() + INSTANT_MS;
+    root.toggleAttribute('data-instant', true);
+    window.setTimeout(() => root.toggleAttribute('data-instant', false), INSTANT_MS);
+  }
   initImageFade(root);
   if ('IntersectionObserver' in window) initReveal(root);
 }

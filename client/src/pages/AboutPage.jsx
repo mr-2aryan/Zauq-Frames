@@ -38,7 +38,7 @@ export default function AboutPage() {
       question: 'Can I frame my own photo?',
       answer: (
         <>
-          Yes. Upload it on <Link to={ROUTES.customFrames}>Custom frames</Link>, see it framed in all six sizes and order it like any other piece.
+          Yes. Upload it on <Link to={ROUTES.customFrames}>Custom frames</Link>, see it framed in all seven sizes and order it like any other piece.
         </>
       ),
     },
@@ -88,7 +88,7 @@ export default function AboutPage() {
             want every frame to bring into a home.
           </p>
           <p>
-            We keep things deliberately simple. Every artwork is offered in the same six sizes, from a small 8 × 10 for a desk or shelf to a statement 36 × 48 for a large
+            We keep things deliberately simple. Every artwork is offered in the same seven sizes, from a small 6 × 8 for a desk or shelf to a statement 36 × 48 for a large
             wall, each in a black frame and{fromPrice ? ` starting from ${fromPrice}` : ''}. One clear price list, no add-ons and no guesswork.
           </p>
           <p>

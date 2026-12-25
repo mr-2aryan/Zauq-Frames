@@ -96,7 +96,7 @@ export default function ReturnsPage() {
           columns={3}
           items={[
             { Icon: HelpIcon, title: 'Unsure of the size?', text: 'Each product page has a size guide in centimetres, and we’re happy to help you choose on WhatsApp.' },
-            { Icon: ImageIcon, title: 'Framing a photo?', text: 'Preview it in all six sizes and drag it to set the crop before you order.' },
+            { Icon: ImageIcon, title: 'Framing a photo?', text: 'Preview it in all seven sizes and drag it to set the crop before you order.' },
             { Icon: CheckCircleIcon, title: 'Check at confirmation', text: 'We confirm every order by call or WhatsApp — the perfect moment to change a size or detail.' },
           ]}
         />

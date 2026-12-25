@@ -3,6 +3,7 @@ export { Breadcrumbs } from './Breadcrumbs/Breadcrumbs.jsx';
 export { Button } from './Button/Button.jsx';
 export { Chip } from './Chip/Chip.jsx';
 export { Container } from './Container/Container.jsx';
+export { Img } from './Img/Img.jsx';
 export { Logo } from './Logo/Logo.jsx';
 export { Panel } from './Panel/Panel.jsx';
 export { Price } from './Price/Price.jsx';

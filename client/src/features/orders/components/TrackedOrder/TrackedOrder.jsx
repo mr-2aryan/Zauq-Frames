@@ -1,8 +1,9 @@
 import { useId } from 'react';
 import { WhatsAppIcon } from '@/components/icons';
+import { Img } from '@/components/ui';
 import { whatsappLink } from '@/config/site';
 import { cn } from '@/utils/cn';
-import { formatOrientation, matSuffix } from '@/utils/frames';
+import { finishSuffix, formatOrientation, matSuffix } from '@/utils/frames';
 import { formatPrice } from '@/utils/formatPrice';
 import { formatDay, formatDayRange, ORDER_STEPS } from '../../orderSteps.js';
 import { OrderTimeline } from '../OrderTimeline/OrderTimeline.jsx';
@@ -15,7 +16,7 @@ import styles from './TrackedOrder.module.css';
  *   id: string, status: string, history: Array<{ status: string, at: string }>,
  *   placedAt: string, updatedAt: string, estimatedDelivery: { from: string, to: string },
  *   customer: { firstName: string, city: string },
- *   items: Array<{ type: string, name: string, label: string, orientation: string, quantity: number, image?: string }>,
+ *   items: Array<{ type: string, name: string, label: string, orientation: string, finish?: string, mat?: string, quantity: number, image?: string }>,
  *   currency: string, total: number,
  * } }} props
  */
@@ -56,11 +57,12 @@ export function TrackedOrder({ order }) {
       <ul className={styles.items}>
         {order.items.map((item, index) => (
           <li key={`${item.name}-${index}`} className={styles.item}>
-            {item.image ? <img src={item.image} alt="" className={styles.thumb} /> : <span className={styles.thumb} aria-hidden="true" />}
+            {item.image ? <Img src={item.image} sizes="100px" alt="" className={styles.thumb} /> : <span className={styles.thumb} aria-hidden="true" />}
             <span className={styles.itemText}>
               <strong>{item.name}</strong>
               <span>
                 {item.label} · {formatOrientation(item.orientation)}
+                {finishSuffix(item.finish, item.style)}
                 {matSuffix(item.mat)}
               </span>
             </span>

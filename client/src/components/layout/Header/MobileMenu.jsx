@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router';
 import { HashLink } from '@/components/common';
 import { ArrowRightIcon, CloseIcon, SparkleIcon, UserIcon, WhatsAppIcon } from '@/components/icons';
-import { Logo } from '@/components/ui';
+import { Img, Logo } from '@/components/ui';
 import { MAIN_NAV, SUPPORT_NAV, UTILITY_NAV } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
@@ -77,10 +77,10 @@ export function MobileMenu({ open, onClose }) {
         </nav>
 
         <Link to={ROUTES.customFrames} className={styles.feature} style={{ '--i': LINKS.length }} onClick={onClose}>
-          <img src="/images/hero/vinyl-dance.jpg" alt="" className={styles.featureImage} />
+          <Img src="/images/hero/vinyl-dance.jpg" sizes="360px" alt="" className={styles.featureImage} />
           <span>
             <strong>Frame your own photo</strong>
-            <span>Upload it, try all six sizes, then order.</span>
+            <span>Upload it, try all seven sizes, then order.</span>
           </span>
         </Link>
 

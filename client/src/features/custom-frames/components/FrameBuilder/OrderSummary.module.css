@@ -2,10 +2,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 18px 20px;
+  gap: 6px 16px;
+  padding: 14px 16px 12px 20px;
   border-radius: var(--radius-lg);
   background: var(--color-tint);
+}
+
+.price {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
 }
 
 .meta {
@@ -14,8 +22,26 @@
   color: var(--color-ink-2);
 }
 
+/* Beside the price; on phones it takes its own line. */
 .button {
-  margin-top: 12px;
+  flex: 0 1 230px;
+}
+
+@media (max-width: 560px) {
+  .box {
+    padding: 16px;
+  }
+
+  .button {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+@media (min-width: 1081px) and (max-height: 800px) {
+  .box {
+    padding-block: 10px;
+  }
 }
 
 .error {

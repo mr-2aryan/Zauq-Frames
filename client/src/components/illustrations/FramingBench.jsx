@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { cn } from '@/utils/cn';
+import { imageUrl } from '@/utils/images';
 import styles from './FramingBench.module.css';
 
 /** Pieces made one after another, in a loop; every other one is ordered with a mat. */
@@ -201,7 +202,7 @@ export function FramingBench({ bare = false, className }) {
           </g>
 
           <rect className={styles.shadow} x={FX + 6} y={FY + 10} width={FW} height={FH} rx="2" fill="rgba(10, 14, 4, 0.35)" />
-          <image className={styles.print} href={art} x={print.x} y={print.y} width={print.w} height={print.h} preserveAspectRatio="xMidYMid slice" />
+          <image className={styles.print} href={imageUrl(art, 320)} x={print.x} y={print.y} width={print.w} height={print.h} preserveAspectRatio="xMidYMid slice" />
 
           {mat && (
             <path

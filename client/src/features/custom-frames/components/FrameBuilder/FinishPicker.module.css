@@ -1,0 +1,30 @@
+.option {
+  flex-direction: row;
+  gap: 10px;
+}
+
+/* The top-left corner of the frame, with a little of the white inside it. */
+.corner {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: solid transparent;
+  border-width: 8px 0 0 8px;
+  border-image: var(--face) 1;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(28, 31, 23, 0.28);
+}
+
+@media (max-width: 560px) {
+  .option {
+    gap: 6px;
+    padding-inline: 3px;
+    font-size: 12.5px;
+  }
+
+  .corner {
+    width: 17px;
+    height: 17px;
+    border-width: 5px 0 0 5px;
+  }
+}

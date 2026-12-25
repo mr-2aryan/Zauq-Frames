@@ -1,12 +1,13 @@
 .panel {
-  padding: clamp(24px, 4vw, 48px);
+  padding: clamp(20px, 3vw, 44px);
 }
 
+/* --in is one inch of the drawing. */
 .sizes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 32px 28px;
+  --in: clamp(4px, 0.44vw, 6px);
+  display: grid;
+  grid-template-columns: var(--columns);
+  gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -23,12 +24,14 @@
 .stand {
   display: flex;
   align-items: flex-end;
+  height: calc(var(--tallest) * var(--in));
   margin-bottom: 8px;
 }
 
 .swatch {
-  max-width: 100%;
-  border: 7px solid #121110;
+  width: calc(var(--w) * var(--in));
+  height: calc(var(--h) * var(--in));
+  border: calc(6px * var(--edge, 1)) solid #121110;
   background: #ffffff;
   box-shadow: 6px 6px 0 var(--color-sage);
 }
@@ -40,7 +43,8 @@
 
 .price {
   display: inline-flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 0 8px;
   align-items: baseline;
   font-size: 15px;
 }
@@ -51,7 +55,46 @@
 }
 
 .use {
-  max-width: 150px;
+  max-width: 180px;
   font-size: 14px;
+  line-height: 1.5;
   color: var(--color-muted);
+}
+
+/* Tablets and phones: a list, each frame beside its text. */
+@media (max-width: 960px) {
+  .sizes {
+    --in: 2.6px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .size {
+    display: grid;
+    grid-template-columns: calc(var(--widest) * var(--in) + 8px) minmax(0, 1fr);
+    gap: 2px 20px;
+    align-content: center;
+    padding-block: 16px;
+  }
+
+  .size + .size {
+    border-top: 1px solid var(--color-line-strong);
+  }
+
+  .stand {
+    grid-row: 1 / span 3;
+    align-items: center;
+    justify-content: center;
+    height: auto;
+    margin: 0;
+  }
+
+  .swatch {
+    border-width: calc(3px * var(--edge, 1));
+    box-shadow: 4px 4px 0 var(--color-sage);
+  }
+
+  .use {
+    max-width: none;
+  }
 }

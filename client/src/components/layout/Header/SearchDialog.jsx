@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowRightIcon, CloseIcon, ImageIcon, SearchIcon } from '@/components/icons';
-import { Price } from '@/components/ui';
+import { Img, Price } from '@/components/ui';
 import { POPULAR_SEARCHES } from '@/config/navigation';
 import { collectionPath, productPath, ROUTES, shopPath } from '@/config/routes';
 import { useCollections, useProducts } from '@/features/products/hooks/useProducts';
@@ -44,7 +44,7 @@ function Suggestions({ onPick, onNavigate }) {
           {collections?.map((collection, index) => (
             <li key={collection.slug} style={{ '--i': index }}>
               <Link to={collectionPath(collection.slug)} className={styles.collection} onClick={onNavigate}>
-                <img src={collection.image} alt="" className={styles.collectionImage} />
+                <Img src={collection.image} sizes="160px" alt="" className={styles.collectionImage} />
                 <span>
                   <strong>{collection.name}</strong>
                   <span className={styles.meta}>{collection.productCount} pieces</span>
@@ -112,7 +112,7 @@ function Results({ query, onNavigate }) {
         {items.map((product, index) => (
           <li key={product.slug} style={{ '--i': index }}>
             <Link to={productPath(product.slug)} className={styles.result} onClick={onNavigate}>
-              <img src={product.image} alt="" className={styles.thumb} />
+              <Img src={product.image} sizes="100px" alt="" className={styles.thumb} />
               <span className={styles.resultText}>
                 <span className={styles.resultName}>
                   <Highlight text={product.name} query={shown.query} />

@@ -5,6 +5,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import StarIcon from '@mui/icons-material/Star';
 import { Box, Button, CircularProgress, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import { useRef, useState } from 'react';
+import { glass, motion } from '../design/tokens.js';
 import { uploadImages } from '../lib/api.js';
 import { useUi } from '../lib/hooks.jsx';
 
@@ -50,7 +51,7 @@ export function ImageList({ value, onChange, folder = 'products', max = 12, labe
     <Box>
       <Stack direction="row" sx={{ mb: 1, alignItems: 'baseline', justifyContent: 'space-between' }}>
         <Typography variant="h4">{label}</Typography>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" color="textSecondary">
           {value.length}/{max} · the first is the main photo · drag to reorder
         </Typography>
       </Stack>
@@ -73,22 +74,36 @@ export function ImageList({ value, onChange, folder = 'products', max = 12, labe
               e.stopPropagation();
               if (dragging !== null) move(dragging, index);
             }}
-            sx={{ position: 'relative', aspectRatio: '1', borderRadius: 2, overflow: 'hidden', border: '1px solid', borderColor: index === 0 ? 'primary.main' : 'divider', bgcolor: 'rgba(255,255,255,.5)', cursor: 'grab', opacity: dragging === index ? 0.4 : 1 }}
+            sx={{
+              ...glass.well,
+              position: 'relative',
+              aspectRatio: '1',
+              borderRadius: '18px',
+              overflow: 'hidden',
+              cursor: 'grab',
+              opacity: dragging === index ? 0.4 : 1,
+              boxShadow: `${index === 0 ? '0 0 0 2.5px var(--accent)' : 'var(--well-shadow)'}, 0 10px 22px -14px rgba(0,0,0,.6)`,
+              transition: `transform .55s ${motion.spring}, box-shadow ${motion.base}, opacity ${motion.base}`,
+              animation: `zq-tile .6s ${motion.spring} backwards`,
+              '&:hover': { transform: 'translateY(-3px)' },
+              // The buttons slide in on hover or focus; touch screens always show them.
+              '@media (hover: hover)': { '& .tools': { opacity: 0, transform: 'translateY(8px)' }, '&:hover .tools, &:focus-within .tools': { opacity: 1, transform: 'none' } },
+            }}
           >
             <Box component="img" src={thumbOf(url)} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             {index === 0 && (
-              <Stack direction="row" spacing={0.5} sx={{ position: 'absolute', left: 6, top: 6, px: 0.75, py: 0.25, borderRadius: 99, bgcolor: 'primary.main', color: '#fff', alignItems: 'center' }}>
+              <Stack direction="row" spacing={0.5} sx={{ ...glass.smoke, position: 'absolute', left: 8, top: 8, px: 1, height: 22, borderRadius: 99, alignItems: 'center' }}>
                 <StarIcon sx={{ fontSize: 12 }} />
-                <Typography sx={{ fontSize: 10, fontWeight: 800 }}>MAIN</Typography>
+                <Typography sx={{ fontSize: 11, fontWeight: 700 }}>Main</Typography>
               </Stack>
             )}
-            <Stack direction="row" sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, justifyContent: 'space-between', bgcolor: 'rgba(255,255,255,.88)' }}>
+            <Stack className="tools" direction="row" sx={{ ...glass.smoke, position: 'absolute', left: 6, right: 6, bottom: 6, p: '3px', borderRadius: 99, justifyContent: 'space-between', transition: `opacity .25s, transform .45s ${motion.spring}`, '& .MuiIconButton-root': { color: '#fff', width: 28, height: 28, '&:hover': { bgcolor: 'rgba(255,255,255,.18)' } } }}>
               <IconButton size="small" aria-label="Move earlier" disabled={index === 0} onClick={() => move(index, index - 1)}>
                 <ArrowBackIcon fontSize="inherit" />
               </IconButton>
               <Tooltip title="Remove">
                 <IconButton size="small" aria-label="Remove photo" onClick={() => onChange(value.filter((_, i) => i !== index))}>
-                  <DeleteOutlineIcon fontSize="inherit" color="error" />
+                  <DeleteOutlineIcon fontSize="inherit" />
                 </IconButton>
               </Tooltip>
               <IconButton size="small" aria-label="Move later" disabled={index === value.length - 1} onClick={() => move(index, index + 1)}>
@@ -102,7 +117,7 @@ export function ImageList({ value, onChange, folder = 'products', max = 12, labe
             variant="outlined"
             onClick={() => input.current?.click()}
             disabled={busy}
-            sx={{ aspectRatio: '1', borderRadius: 2, borderStyle: 'dashed', flexDirection: 'column', gap: 0.5, minWidth: 0 }}
+            sx={{ aspectRatio: '1', borderRadius: '18px', border: '2px dashed var(--dash)', background: 'var(--well)', boxShadow: 'none', color: 'primary.main', flexDirection: 'column', gap: 0.5, minWidth: 0, '&:hover': { border: '2px dashed var(--accent)', background: 'var(--hover)' } }}
           >
             {busy ? <CircularProgress size={22} /> : <AddPhotoAlternateIcon />}
             <Typography variant="caption">{busy ? 'Uploading…' : 'Add or drop'}</Typography>
@@ -134,9 +149,9 @@ export function SingleImage({ value, onChange, folder = 'products', label, hint,
   return (
     <Box>
       {label && <Typography variant="h4" sx={{ mb: 0.5 }}>{label}</Typography>}
-      {hint && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>{hint}</Typography>}
+      {hint && <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mb: 1 }}>{hint}</Typography>}
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <Box sx={{ width: 96, aspectRatio: aspect, borderRadius: 2, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: 'rgba(255,255,255,.5)', flex: 'none' }}>
+        <Box sx={{ ...glass.well, width: 96, aspectRatio: aspect, borderRadius: '14px', overflow: 'hidden', flex: 'none' }}>
           {value && <Box component="img" src={thumbOf(value)} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
         </Box>
         <Stack spacing={1}>

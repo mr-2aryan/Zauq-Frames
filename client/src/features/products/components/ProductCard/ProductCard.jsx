@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { ArrowRightIcon } from '@/components/icons';
-import { Badge, Price } from '@/components/ui';
+import { Badge, Img, Price } from '@/components/ui';
 import { productPath } from '@/config/routes';
 import styles from './ProductCard.module.css';
 
@@ -19,7 +19,7 @@ export function ProductCard({ product, headingLevel: Heading = 'h3' }) {
     <article className={styles.card}>
       <Link to={productPath(product.slug)} className={styles.link}>
         <div className={styles.media}>
-          <img src={product.image} alt="" loading="lazy" className={styles.image} />
+          <Img src={product.image} sizes="(max-width: 640px) 50vw, 380px" alt="" className={styles.image} />
           <div className={styles.tags}>
             {product.badge && <Badge>{product.badge}</Badge>}
             {saving > 0 && (

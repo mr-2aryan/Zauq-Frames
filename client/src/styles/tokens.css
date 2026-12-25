@@ -26,13 +26,19 @@
   --color-on-dark: #f2f4ea;
   --color-on-dark-muted: #c7cdb4;
 
+  /* Frame colours: the moulding as it catches the light */
+  --finish-black: linear-gradient(135deg, #2b2927 0%, #121110 40%, #1d1b1a 70%, #0b0a0a 100%);
+  --finish-brown: linear-gradient(135deg, #6b4227 0%, #3b2112 45%, #5a351e 70%, #2f190d 100%);
+  --finish-gold: linear-gradient(135deg, #cfa856 0%, #bd9140 38%, #cda654 56%, #b78a3a 80%, #a97d31 100%);
+
   /* Status */
   --color-sale: #b4471d;
   --color-danger: #b42318;
   --color-success: #2f6b2a;
 
   /* Type */
-  --font-sans: 'Urbanist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The font files, and the stand-in shown until they are in, are declared in index.html. */
+  --font-sans: 'Urbanist', 'Urbanist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* The logo only — the same wordmark as the print catalogue. */
   --font-logo: 'Bricolage Grotesque', var(--font-sans);
 

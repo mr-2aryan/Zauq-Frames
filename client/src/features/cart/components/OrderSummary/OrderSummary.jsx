@@ -1,3 +1,4 @@
+import { Img } from '@/components/ui';
 import { formatPrice } from '@/utils/formatPrice';
 import styles from './OrderSummary.module.css';
 
@@ -23,7 +24,7 @@ export function OrderSummary({ lines, subtotal, savings = 0, savingsLabel = 'Dis
         {lines.map((line) => (
           <li key={line.key} className={styles.line}>
             <span className={styles.thumb}>
-              {line.image && <img src={line.image} alt="" style={line.crop ? { objectPosition: `${line.crop.x}% ${line.crop.y}%` } : undefined} />}
+              {line.image && <Img src={line.image} sizes="100px" alt="" style={line.crop ? { objectPosition: `${line.crop.x}% ${line.crop.y}%` } : undefined} />}
               <span className={styles.qty}>
                 <span className="sr-only">Quantity </span>
                 {line.quantity}

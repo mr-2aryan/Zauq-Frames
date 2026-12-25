@@ -1,9 +1,9 @@
 import { useId } from 'react';
-import { Badge, Container, StatusMessage } from '@/components/ui';
+import { Badge, Container, Img, StatusMessage } from '@/components/ui';
 import { useCatalog } from '@/context/catalog/useCatalog';
 import { cn } from '@/utils/cn';
 import { countWord } from '@/utils/countWord';
-import { formatSizeCm, formatSizeLabel } from '@/utils/frames';
+import { formatSizeCm, formatSizeLabel, mouldingScale } from '@/utils/frames';
 import { formatPrice } from '@/utils/formatPrice';
 import styles from './FrameSizes.module.css';
 
@@ -45,7 +45,7 @@ export function FrameSizes() {
                 <li
                   key={size.id}
                   className={cn(styles.card, premium && styles.premium)}
-                  style={{ '--w': size.width, '--h': size.height, '--reveal-delay': `${index * 80}ms` }}
+                  style={{ '--w': size.width, '--h': size.height, '--edge': mouldingScale(size), '--reveal-delay': `${index * 80}ms` }}
                   data-reveal="fade-up"
                 >
                   {premium && (
@@ -55,7 +55,7 @@ export function FrameSizes() {
                   )}
                   <div className={styles.stage} aria-hidden="true">
                     <span className={styles.frame}>
-                      <img src={SAMPLE_ART} alt="" loading="lazy" className={styles.art} />
+                      <Img src={SAMPLE_ART} sizes="120px" alt="" className={styles.art} />
                     </span>
                   </div>
                   <h3 className={styles.size}>{formatSizeLabel(size, { unit: true })}</h3>

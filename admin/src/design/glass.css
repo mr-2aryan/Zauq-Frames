@@ -1,0 +1,324 @@
+/*
+ * Zauq admin: liquid glass, light and dark.
+ *
+ * Every colour the admin uses is a variable here, so switching appearance is one
+ * class: `.dark` on <html> (set by public/appearance.js before the first paint,
+ * then by appearance.jsx). JS reads these through design/tokens.js.
+ *
+ * The *-ink colours carry text and icons and stay readable in both appearances;
+ * the *-tint colours are the soft fills that go behind them.
+ */
+
+:root {
+  color-scheme: light;
+  --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Text and lines */
+  --accent: #4b5a26;
+  --label: #1d1d1f;
+  --label2: #56575c;
+  --label3: #6b6c71;
+  --sep: rgba(60, 60, 67, 0.13);
+  --page: #e9ebef;
+
+  /* Inks and tints */
+  --olive-ink: #4b5a26;
+  --terra-ink: #a84f28;
+  --brass-ink: #7d5f1f;
+  --blue-ink: #0a57ad;
+  --green-ink: #1a7031;
+  --orange-ink: #8f4400;
+  --purple-ink: #74359a;
+  --indigo-ink: #3b3ba8;
+  --red-ink: #a8141a;
+  --gray-ink: #505156;
+  --olive-tint: rgba(75, 90, 38, 0.12);
+  --terra-tint: rgba(200, 100, 59, 0.14);
+  --brass-tint: rgba(201, 164, 92, 0.2);
+  --blue-tint: rgba(0, 122, 255, 0.13);
+  --green-tint: rgba(52, 199, 89, 0.17);
+  --orange-tint: rgba(255, 149, 0, 0.17);
+  --purple-tint: rgba(175, 82, 222, 0.15);
+  --indigo-tint: rgba(88, 86, 214, 0.15);
+  --red-tint: rgba(255, 59, 48, 0.13);
+  --gray-tint: rgba(118, 118, 128, 0.15);
+
+  /* The field of colour behind the glass */
+  --bg: linear-gradient(180deg, #eef0f4, #e5e7eb);
+  --b1: 140, 184, 255, 0.75;
+  --b2: 196, 176, 255, 0.7;
+  --b3: 255, 196, 160, 0.78;
+  --b4: 176, 206, 150, 0.78;
+  --b5: 255, 236, 190, 0.7;
+  --pointer-light: rgba(255, 255, 255, 0.55);
+
+  /* Glass, from thin to thick */
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.4));
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.25), 0 1px 2px rgba(20, 24, 40, 0.05), 0 22px 46px -24px rgba(20, 24, 40, 0.34);
+  --rim: linear-gradient(150deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.32) 24%, rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0.3) 82%, rgba(255, 255, 255, 0.85));
+  --rim-light: rgba(255, 255, 255, 1);
+  --glow: rgba(255, 255, 255, 0.5);
+  --bar: linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.52));
+  --thick: linear-gradient(180deg, rgba(252, 252, 253, 0.9), rgba(247, 247, 249, 0.8));
+  --thick-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 2px 6px rgba(20, 24, 40, 0.06), 0 30px 70px -24px rgba(20, 24, 40, 0.42);
+  --smoke: rgba(30, 30, 34, 0.78);
+  --smoke-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 40px -14px rgba(0, 0, 0, 0.45);
+  --well: rgba(255, 255, 255, 0.42);
+  --well-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), inset 0 1px 2px rgba(20, 24, 40, 0.05);
+  --tile: rgba(255, 255, 255, 0.85);
+  --scrim: rgba(30, 32, 40, 0.2);
+
+  /* Rows and menus */
+  --hover: rgba(255, 255, 255, 0.6);
+  --hover-soft: rgba(255, 255, 255, 0.4);
+  --pick: rgba(75, 90, 38, 0.1);
+  --pill: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.78));
+  --pill-shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 8px 18px -8px rgba(20, 24, 40, 0.3), inset 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+
+  /* Controls */
+  --search: rgba(255, 255, 255, 0.5);
+  --search-hover: rgba(255, 255, 255, 0.82);
+  --search-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.65), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  --kbd: rgba(255, 255, 255, 0.85);
+  --kbd-ring: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --seg: rgba(118, 118, 128, 0.14);
+  --thumb: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.9));
+  --thumb-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04), inset 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  --input: rgba(255, 255, 255, 0.55);
+  --input-focus: rgba(255, 255, 255, 0.9);
+  --input-ring: inset 0 0 0 1px rgba(60, 60, 67, 0.14), inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  --input-ring-hover: inset 0 0 0 1px rgba(60, 60, 67, 0.26), inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  --input-ring-focus: inset 0 0 0 1.5px var(--accent), 0 0 0 4px rgba(75, 90, 38, 0.16);
+  --input-ring-error: inset 0 0 0 1.5px #c4161c, 0 0 0 4px rgba(196, 22, 28, 0.12);
+  --switch: rgba(120, 120, 128, 0.26);
+  --switch-on: #4f7a2a;
+  --check: rgba(255, 255, 255, 0.75);
+  --check-ring: inset 0 0 0 1.5px rgba(60, 60, 67, 0.32);
+  --focus: 0 0 0 3px rgba(75, 90, 38, 0.35);
+  --olive-fill: linear-gradient(180deg, #617534, #455421);
+  --button: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.55));
+  --button-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.9));
+  --button-shadow: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 6px 16px -8px rgba(20, 24, 40, 0.3);
+  --icon-hover: rgba(255, 255, 255, 0.65);
+  --track: rgba(118, 118, 128, 0.18);
+  --meter: linear-gradient(90deg, #7d9440, #4b5a26);
+  --bars: linear-gradient(180deg, #8aa34a, #4b5a26);
+  --bar-empty: rgba(60, 60, 67, 0.12);
+  --gridline: rgba(60, 60, 67, 0.16);
+  --avatar-ring: 0 0 0 2px #fff, 0 4px 10px -4px rgba(0, 0, 0, 0.4);
+  --badge-ring: #fff;
+  --shimmer: linear-gradient(100deg, rgba(255, 255, 255, 0.35) 30%, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0.35) 70%);
+  --dash: rgba(75, 90, 38, 0.35);
+  --scroll: rgba(60, 60, 67, 0.28);
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --accent: #b5cf6a;
+  --label: #f5f5f7;
+  --label2: #aeaeb2;
+  --label3: #98989d;
+  --sep: rgba(255, 255, 255, 0.1);
+  --page: #0e0f13;
+
+  --olive-ink: #b5cf6a;
+  --terra-ink: #ff9f6e;
+  --brass-ink: #e3c27a;
+  --blue-ink: #70b4ff;
+  --green-ink: #62d87e;
+  --orange-ink: #ffb340;
+  --purple-ink: #dd9cf7;
+  --indigo-ink: #a9a7ff;
+  --red-ink: #ff7a70;
+  --gray-ink: #c7c7cc;
+  --olive-tint: rgba(181, 207, 106, 0.16);
+  --terra-tint: rgba(255, 159, 110, 0.16);
+  --brass-tint: rgba(227, 194, 122, 0.16);
+  --blue-tint: rgba(10, 132, 255, 0.2);
+  --green-tint: rgba(48, 209, 88, 0.18);
+  --orange-tint: rgba(255, 159, 10, 0.18);
+  --purple-tint: rgba(191, 90, 242, 0.2);
+  --indigo-tint: rgba(94, 92, 230, 0.24);
+  --red-tint: rgba(255, 69, 58, 0.18);
+  --gray-tint: rgba(142, 142, 147, 0.2);
+
+  --bg: linear-gradient(180deg, #0b0c10, #121318);
+  --b1: 52, 92, 220, 0.5;
+  --b2: 126, 78, 222, 0.44;
+  --b3: 214, 98, 54, 0.36;
+  --b4: 98, 132, 40, 0.46;
+  --b5: 196, 154, 64, 0.22;
+  --pointer-light: rgba(255, 255, 255, 0.09);
+
+  --glass: linear-gradient(180deg, rgba(60, 62, 70, 0.56), rgba(30, 32, 38, 0.46));
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 50px -24px rgba(0, 0, 0, 0.72);
+  --rim: linear-gradient(150deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.1) 24%, rgba(255, 255, 255, 0.02) 52%, rgba(255, 255, 255, 0.08) 82%, rgba(255, 255, 255, 0.3));
+  --rim-light: rgba(255, 255, 255, 0.6);
+  --glow: rgba(255, 255, 255, 0.08);
+  --bar: linear-gradient(180deg, rgba(58, 60, 68, 0.72), rgba(34, 36, 42, 0.62));
+  --thick: linear-gradient(180deg, rgba(54, 56, 64, 0.92), rgba(36, 38, 44, 0.88));
+  --thick-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 2px 6px rgba(0, 0, 0, 0.3), 0 30px 70px -24px rgba(0, 0, 0, 0.78);
+  --smoke: rgba(74, 74, 80, 0.86);
+  --well: rgba(255, 255, 255, 0.05);
+  --well-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  --tile: rgba(255, 255, 255, 0.08);
+  --scrim: rgba(0, 0, 0, 0.45);
+
+  --hover: rgba(255, 255, 255, 0.06);
+  --hover-soft: rgba(255, 255, 255, 0.06);
+  --pick: rgba(181, 207, 106, 0.14);
+  --pill: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.09));
+  --pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+
+  --search: rgba(255, 255, 255, 0.07);
+  --search-hover: rgba(255, 255, 255, 0.12);
+  --search-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --kbd: rgba(255, 255, 255, 0.1);
+  --kbd-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --seg: rgba(118, 118, 128, 0.24);
+  --thumb: linear-gradient(180deg, #6c6c72, #5a5a60);
+  --thumb-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --input: rgba(255, 255, 255, 0.06);
+  --input-focus: rgba(255, 255, 255, 0.1);
+  --input-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --input-ring-hover: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  --input-ring-focus: inset 0 0 0 1.5px var(--accent), 0 0 0 4px rgba(181, 207, 106, 0.18);
+  --input-ring-error: inset 0 0 0 1.5px #ff6961, 0 0 0 4px rgba(255, 105, 97, 0.15);
+  --switch: rgba(120, 120, 128, 0.38);
+  --switch-on: #5f9c3a;
+  --check: rgba(255, 255, 255, 0.08);
+  --check-ring: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+  --focus: 0 0 0 3px rgba(181, 207, 106, 0.45);
+  --olive-fill: linear-gradient(180deg, #728a3b, #546729);
+  --button: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08));
+  --button-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.16));
+  --button-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+  --icon-hover: rgba(255, 255, 255, 0.1);
+  --track: rgba(255, 255, 255, 0.12);
+  --meter: linear-gradient(90deg, #bcd66d, #7a9140);
+  --bars: linear-gradient(180deg, #bcd66d, #6b8a2e);
+  --bar-empty: rgba(255, 255, 255, 0.1);
+  --gridline: rgba(255, 255, 255, 0.12);
+  --avatar-ring: 0 0 0 2px rgba(255, 255, 255, 0.18), 0 4px 10px -4px rgba(0, 0, 0, 0.6);
+  --badge-ring: #2f3138;
+  --shimmer: linear-gradient(100deg, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.04) 70%);
+  --dash: rgba(181, 207, 106, 0.4);
+  --scroll: rgba(255, 255, 255, 0.22);
+}
+
+/* ---------- The drifting colour behind everything ---------- */
+
+.zq-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+.zq-blob {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+.zq-blob.b1 { width: 70vmax; height: 70vmax; left: -22vmax; top: -30vmax; background: radial-gradient(circle, rgba(var(--b1)), transparent 66%); animation: zq-drift-1 38s ease-in-out infinite alternate; }
+.zq-blob.b2 { width: 60vmax; height: 60vmax; right: -20vmax; top: -18vmax; background: radial-gradient(circle, rgba(var(--b2)), transparent 66%); animation: zq-drift-2 44s ease-in-out infinite alternate; }
+.zq-blob.b3 { width: 64vmax; height: 64vmax; right: -14vmax; bottom: -30vmax; background: radial-gradient(circle, rgba(var(--b3)), transparent 66%); animation: zq-drift-3 40s ease-in-out infinite alternate; }
+.zq-blob.b4 { width: 58vmax; height: 58vmax; left: -16vmax; bottom: -26vmax; background: radial-gradient(circle, rgba(var(--b4)), transparent 66%); animation: zq-drift-1 48s ease-in-out infinite alternate-reverse; }
+.zq-blob.b5 { width: 46vmax; height: 46vmax; left: 30%; top: 24%; background: radial-gradient(circle, rgba(var(--b5)), transparent 66%); animation: zq-drift-2 36s ease-in-out infinite alternate-reverse; }
+.zq-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(640px circle at var(--lx, 50%) var(--ly, -10%), var(--pointer-light), transparent 62%);
+}
+
+@keyframes zq-drift-1 {
+  50% { transform: translate3d(9vw, 7vh, 0) scale(1.08); }
+  100% { transform: translate3d(-5vw, 12vh, 0) scale(0.95); }
+}
+@keyframes zq-drift-2 {
+  50% { transform: translate3d(-8vw, 9vh, 0) scale(1.06); }
+  100% { transform: translate3d(6vw, -6vh, 0) scale(0.97); }
+}
+@keyframes zq-drift-3 {
+  50% { transform: translate3d(-10vw, -6vh, 0) scale(1.1); }
+  100% { transform: translate3d(4vw, -12vh, 0) scale(0.94); }
+}
+
+/* Phones and tablets keep the colours but not the drift: it costs battery for little. */
+@media (hover: none), (max-width: 760px) {
+  .zq-blob { animation: none; will-change: auto; }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes zq-rise { from { opacity: 0; transform: translateY(16px) scale(0.985); } }
+@keyframes zq-pop { from { opacity: 0; transform: scale(0.9) translateY(-8px); } }
+@keyframes zq-dialog { from { opacity: 0; transform: translateY(16px) scale(0.93); } }
+@keyframes zq-toast { from { opacity: 0; transform: translateY(26px) scale(0.9); } }
+@keyframes zq-grow { from { transform: scaleY(0); } }
+@keyframes zq-tile { from { opacity: 0; transform: scale(0.9); } }
+@keyframes zq-reveal { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+@keyframes zq-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* ---------- Checkbox ---------- */
+
+.zq-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: grid;
+  place-content: center;
+  background: var(--check);
+  box-shadow: var(--check-ring);
+  transition: background 0.25s, box-shadow 0.25s;
+}
+.zq-check::after {
+  content: '';
+  width: 10px;
+  height: 5px;
+  margin-top: -3px;
+  border: 2.2px solid #fff;
+  border-top: 0;
+  border-right: 0;
+  transform: rotate(-45deg) scale(0);
+  transition: transform 0.4s var(--spring);
+}
+.zq-check.on { background: var(--olive-fill); box-shadow: none; }
+.zq-check.on::after { transform: rotate(-45deg) scale(1); }
+
+/* ---------- The light/dark switch ---------- */
+
+.zq-theme svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -10px 0 0 -10px;
+  transition: transform 0.7s var(--spring), opacity 0.35s var(--smooth);
+}
+.zq-theme .sun { opacity: 0; transform: rotate(-120deg) scale(0.4); }
+.dark .zq-theme .moon { opacity: 0; transform: rotate(120deg) scale(0.4); }
+.dark .zq-theme .sun { opacity: 1; transform: none; color: #ffd60a; }
+
+/* The circle that spreads from the switch, where the browser supports it. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 9999; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* People who ask for less see-through get solid panels. */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: #f6f7f9; --bar: #f6f7f9; --thick: #fbfbfc; }
+  :root.dark { --glass: #1d1f25; --bar: #23252c; --thick: #2b2d34; }
+}

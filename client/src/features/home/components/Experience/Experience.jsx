@@ -1,13 +1,15 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowRightIcon, UploadIcon } from '@/components/icons';
-import { Button, Container } from '@/components/ui';
+import { Button, Container, Img } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { useCatalog } from '@/context/catalog/useCatalog';
 import { cn } from '@/utils/cn';
 import { formatSizeLabel } from '@/utils/frames';
 import { formatPrice } from '@/utils/formatPrice';
+import { imageUrl } from '@/utils/images';
+import { savesData, whenQuiet } from '@/utils/network';
 import { PIECES, VIEW, VIEW_HEIGHT } from './pieces.js';
 import styles from './Experience.module.css';
 
@@ -33,6 +35,23 @@ const smoothstep = (edge0, edge1, x) => {
   return t * t * (3 - 2 * t);
 };
 
+/**
+ * The pieces with their pictures at the size this screen needs. The same file serves the
+ * flat stand-in and the 3D frame, so it is downloaded once — and the server's plain page
+ * has already asked for the first one (homeHero in server/src/modules/seo/seo.js).
+ */
+function sizedPieces() {
+  const compact = window.matchMedia(COMPACT_QUERY).matches;
+  return PIECES.map((piece) => {
+    const landscape = piece.aspect >= 1;
+    return { ...piece, original: piece.image, image: imageUrl(piece.image, compact ? (landscape ? 900 : 640) : landscape ? 1200 : 900) };
+  });
+}
+
+/** The server's plain page was on screen with this same opening (see utils/motion.js), so it doesn't arrive again. */
+const startsInstantly = () => document.documentElement.hasAttribute('data-instant');
+const startsStill = () => startsInstantly() || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const COUNT_UP_MS = 800;
 
 /**
@@ -40,7 +59,7 @@ const COUNT_UP_MS = 800;
  * @param {{ value: number }} props
  */
 function CountUp({ value }) {
-  const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [still] = useState(startsStill);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -64,8 +83,9 @@ function CountUp({ value }) {
  * and recolour the page, then — as you scroll — the frame in front turns to
  * show how every piece is made: printed, framed by hand, ready to hang, boxed.
  *
- * The 3D scene loads on demand. Without WebGL, or when the visitor prefers
- * reduced motion, the same content shows as a plain hero and a row of steps.
+ * The 3D scene loads last, once the page itself is in; until then a flat frame
+ * stands in for it. Without WebGL, on a very slow connection, or when the visitor
+ * prefers reduced motion, the same content shows as a plain hero and a row of steps.
  *
  * @param {{ collections?: import('@/services/productsApi').Collection[] | null }} props
  */
@@ -73,7 +93,11 @@ export function Experience({ collections }) {
   const headingId = useId();
   const navigate = useNavigate();
   const { catalog } = useCatalog();
-  const [mode, setMode] = useState(() => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'static' : 'immersive'));
+  const [mode, setMode] = useState(() => (window.matchMedia('(prefers-reduced-motion: reduce)').matches || savesData() ? 'static' : 'immersive'));
+  const [pieces] = useState(sizedPieces);
+  const [instant] = useState(startsInstantly);
+  // Until the next piece comes forward: from then on each one arrives with its animation.
+  const [opening, setOpening] = useState(instant);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
@@ -93,19 +117,21 @@ export function Experience({ collections }) {
   const activeRef = useRef(0);
   const layoutRef = useRef({ compact: false });
 
-  const piece = PIECES[active];
+  if (opening && active !== 0) setOpening(false);
+
+  const piece = pieces[active];
   const immersive = mode === 'immersive';
   const count = collections?.find((collection) => collection.slug === piece.key)?.productCount;
   const designs = collections?.reduce((sum, collection) => sum + (collection.productCount ?? 0), 0) ?? 0;
   const delivery = catalog ? formatPrice(catalog.deliveryFee, catalog.currency) : null;
 
-  const sizeCount = catalog?.sizes.length ?? 5;
+  const sizeCount = catalog?.sizes.length ?? 7;
   const chapters = [
     {
       title: 'Printed in high quality',
       text: 'Your artwork is printed in high quality, in the size you choose: edge to edge, or inside a white mat.',
       points: [
-        catalog ? `${sizeCount} sizes, from ${formatSizeLabel(catalog.sizes[0])} to ${formatSizeLabel(catalog.sizes.at(-1), { unit: true })}` : 'Six sizes for every piece',
+        catalog ? `${sizeCount} sizes, from ${formatSizeLabel(catalog.sizes[0])} to ${formatSizeLabel(catalog.sizes.at(-1), { unit: true })}` : 'Seven sizes for every piece',
         'Portrait or landscape, to suit the artwork',
         'A piece from the shop, or your own photo',
       ],
@@ -158,7 +184,7 @@ export function Experience({ collections }) {
   // the flat stand-in) into exactly that space. In the story every chapter is a
   // centred pair: the frame, as large as that chapter's text allows, then the text.
   const { aspect } = piece;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const wrapper = wrapperRef.current;
     const stage = stageRef.current;
     const hero = heroRef.current;
@@ -227,51 +253,55 @@ export function Experience({ collections }) {
     };
   }, [immersive, aspect]);
 
-  // The 3D scene: loaded on demand.
+  // The 3D scene: a large download, so it waits until the page is in.
   useEffect(() => {
     if (!immersive) return undefined;
     let cancelled = false;
     let scene = null;
 
-    // The pictures start downloading alongside the 3D code, not after it.
-    PIECES.forEach((item) => {
-      if (!item.image) return;
-      const picture = new Image();
-      picture.src = item.image;
-    });
-
-    import('./scene.js')
-      .then(({ createScene }) => {
-        if (cancelled) return;
-        scene = createScene({
-          canvas: canvasRef.current,
-          pieces: PIECES,
-          active: activeRef.current,
-          layout: layoutRef.current,
-          onSelect: (index) => {
-            setPaused(true);
-            setActive(index);
-          },
-          onOpen: () => {
-            const current = PIECES[activeRef.current];
-            navigate(current.image ? current.secondary.to : current.primary.to);
-          },
-          onReady: () => setReady(true),
-          onLost: () => setMode('static'),
-        });
-        sceneRef.current = scene;
-      })
-      // No WebGL (or the 3D code failed to load): show the plain version instead.
-      .catch(() => {
-        if (!cancelled) setMode('static');
+    const load = () => {
+      // The pictures start downloading alongside the 3D code, not after it.
+      pieces.forEach((item) => {
+        if (!item.image) return;
+        const picture = new Image();
+        picture.src = item.image;
       });
+
+      import('./scene.js')
+        .then(({ createScene }) => {
+          if (cancelled) return;
+          scene = createScene({
+            canvas: canvasRef.current,
+            pieces,
+            active: activeRef.current,
+            layout: layoutRef.current,
+            onSelect: (index) => {
+              setPaused(true);
+              setActive(index);
+            },
+            onOpen: () => {
+              const current = pieces[activeRef.current];
+              navigate(current.image ? current.secondary.to : current.primary.to);
+            },
+            onReady: () => setReady(true),
+            onLost: () => setMode('static'),
+          });
+          sceneRef.current = scene;
+        })
+        // No WebGL (or the 3D code failed to load): show the plain version instead.
+        .catch(() => {
+          if (!cancelled) setMode('static');
+        });
+    };
+    const cancelLoad = whenQuiet(load);
 
     return () => {
       cancelled = true;
+      cancelLoad();
       scene?.dispose();
       sceneRef.current = null;
     };
-  }, [immersive, navigate]);
+  }, [immersive, navigate, pieces]);
 
   // One loop: read the scroll position, ease it, move the text layers and draw the scene.
   useEffect(() => {
@@ -422,7 +452,7 @@ export function Experience({ collections }) {
     <section
       ref={wrapperRef}
       aria-labelledby={headingId}
-      className={cn(styles.experience, immersive ? styles.immersive : styles.static)}
+      className={cn(styles.experience, immersive ? styles.immersive : styles.static, instant && styles.instant, opening && styles.opening)}
       style={{ '--len': piece.word.length, '--screens': CHAPTER_COUNT + 1 }}
     >
       <div ref={stageRef} className={styles.stage}>
@@ -496,7 +526,7 @@ export function Experience({ collections }) {
               {/* The piece in front, and the way to it. */}
               <Link to={piece.secondary.to} className={styles.now} aria-label={`${piece.secondary.label} (now showing, ${active + 1} of ${PIECES.length})`}>
                 <span key={piece.key} className={styles.nowThumb} style={{ aspectRatio: piece.aspect }}>
-                  {piece.image ? <img src={piece.image} alt="" /> : <UploadIcon size={16} />}
+                  {piece.image ? <Img src={piece.original} sizes="40px" loading="eager" alt="" /> : <UploadIcon size={16} />}
                 </span>
                 <span className={styles.nowText}>
                   <span className={styles.nowLabel}>

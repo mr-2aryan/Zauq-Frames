@@ -1,0 +1,43 @@
+/* Appears only if the page takes a moment (the delay), then creeps along until it is in. */
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-toast);
+  height: 3px;
+  background: var(--color-sage);
+  box-shadow: 0 0 0 1px rgba(62, 74, 31, 0.25);
+  opacity: 0;
+  transform-origin: left;
+  animation:
+    show 0.15s ease 0.18s forwards,
+    creep 9s cubic-bezier(0.1, 0.7, 0.2, 1) 0.18s both;
+}
+
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary);
+}
+
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes creep {
+  from {
+    transform: scaleX(0.04);
+  }
+
+  to {
+    transform: scaleX(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: show 0.15s ease 0.18s forwards;
+  }
+}

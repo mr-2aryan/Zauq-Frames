@@ -273,6 +273,7 @@ const sizeSchema = z.object({
 const framesSchema = z.object({
   deliveryFee: z.coerce.number().int().min(0).max(20_000),
   finish: z.string().trim().min(2).max(40).optional().default('black'),
+  boxFrameExtra: z.coerce.number().int().min(0).max(50_000).optional(),
   promotion: z.object({ percentOff: z.coerce.number().int().min(0).max(90), label: z.string().trim().max(60).optional().default('') }),
   sizes: z
     .array(sizeSchema)

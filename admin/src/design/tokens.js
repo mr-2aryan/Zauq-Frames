@@ -1,105 +1,110 @@
 /**
- * Zauq admin design tokens: the glass system.
+ * Zauq admin design tokens: liquid glass.
  *
- * Surfaces are frosted glass over a soft mesh of the brand colours (see `mesh`).
- * Use the levels in order of height: `glass.card` for content, `glass.raised` for
- * bars, menus and popovers, `glass.dialog` for modals, `glass.dark` for the
- * sidebar and tooltips, `glass.well` for areas set into a card (message text,
- * image tiles). Motion uses `motion.*`; every animation is switched off for
- * people who ask for reduced motion.
+ * The values live in design/glass.css as CSS variables, once for light and once
+ * for dark; these names point at them, so nothing in the pages has to know which
+ * appearance is on. Don't put fixed colours in a page: use a token, or `tones`
+ * for the coloured chips, icons and banners.
+ *
+ * Surfaces, in order of height: `glass.well` (set into a card), `glass.card`
+ * (content), `glass.bar` (sidebar, top bar, save bar: things that content slides
+ * under), `glass.thick` (menus, dialogs), `glass.smoke` (tooltips, toasts).
  */
 
 export const color = {
-  olive900: '#1f2610',
-  olive800: '#2c3417',
-  olive700: '#3e4a1f', // primary
-  olive600: '#4b5a26',
-  olive500: '#5c6b33',
-  olive300: '#a9b48a',
-  olive100: '#e4e8d2',
-  terracotta: '#c8643b',
-  terracottaDark: '#a44d2a',
-  brass: '#c9a45c',
-  cream: '#f4f3ee',
-  canvas: '#ecebe3',
-  ink: '#1c1f17',
-  inkMuted: '#555a4b', // 6:1 on card glass
-  inkFaint: '#7d8172', // for non-essential text only
-  success: '#4f7a2a',
-  warning: '#a8701c', // dark enough to read as text
-  error: '#b3402a',
-  info: '#3d6a8a',
-  line: 'rgba(38, 44, 20, 0.09)',
-  lineStrong: 'rgba(38, 44, 20, 0.16)',
+  accent: 'var(--accent)',
+  ink: 'var(--label)',
+  inkMuted: 'var(--label2)',
+  inkFaint: 'var(--label3)',
+  line: 'var(--sep)',
+  hover: 'var(--hover)',
+  pick: 'var(--pick)',
+  tile: 'var(--tile)',
+  frame: '#141414', // the shop's black frame, the same in both appearances
+  mat: '#fbfaf6',
 };
 
-export const radius = { xs: 8, sm: 11, md: 14, lg: 20, xl: 24 };
-
-export const shadow = {
-  highlight: 'inset 0 1px 0 rgba(255, 255, 255, 0.75)',
-  sm: '0 1px 2px rgba(31, 38, 16, 0.05), 0 10px 28px -14px rgba(31, 38, 16, 0.22)',
-  md: '0 2px 6px rgba(31, 38, 16, 0.07), 0 22px 44px -18px rgba(31, 38, 16, 0.32)',
-  lg: '0 4px 12px rgba(31, 38, 16, 0.08), 0 40px 90px -24px rgba(31, 38, 16, 0.42)',
-  focus: '0 0 0 3px rgba(62, 74, 31, 0.28)',
+/** A tinted fill, the ink that reads on it, and the bright dot of the same colour. */
+const tone = (name, dot) => ({ ink: `var(--${name}-ink)`, tint: `var(--${name}-tint)`, dot });
+export const tones = {
+  olive: tone('olive', '#8aa34a'),
+  terra: tone('terra', '#d77a4e'),
+  brass: tone('brass', '#c9a45c'),
+  orange: tone('orange', '#ff9500'),
+  blue: tone('blue', '#007aff'),
+  purple: tone('purple', '#af52de'),
+  indigo: tone('indigo', '#5856d6'),
+  green: tone('green', '#34c759'),
+  red: tone('red', '#ff3b30'),
+  gray: tone('gray', '#8e8e93'),
 };
+
+export const radius = { xs: 10, sm: 12, md: 16, lg: 22, xl: 26 };
 
 export const motion = {
-  fast: '140ms',
-  base: '220ms',
-  slow: '380ms',
-  ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-  emphasized: 'cubic-bezier(0.3, 0, 0, 1)',
+  fast: '200ms',
+  base: '300ms',
+  slow: '600ms',
+  ease: 'var(--smooth)',
+  spring: 'var(--spring)',
 };
 export const transition = (...props) => props.map((p) => `${p} ${motion.base} ${motion.ease}`).join(', ');
 
-const frost = (blur) => ({ backdropFilter: `blur(${blur}px) saturate(165%)`, WebkitBackdropFilter: `blur(${blur}px) saturate(165%)` });
+const blur = (px) => ({ WebkitBackdropFilter: `blur(${px}px) saturate(190%)`, backdropFilter: `blur(${px}px) saturate(190%)` });
 
-/** Glass surfaces, from lowest to highest. Spread into `sx`. */
-export const glass = {
-  card: {
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-    ...frost(22),
-    border: '1px solid rgba(255, 255, 255, 0.72)',
-    boxShadow: `${shadow.highlight}, ${shadow.sm}`,
+/**
+ * The edge of the glass: a bright rim that catches the pointer's light, and a
+ * soft glow under the content. The light follows --lx/--ly (see appearance.jsx).
+ */
+const edge = {
+  position: 'relative',
+  isolation: 'isolate',
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    inset: 0,
+    borderRadius: 'inherit',
+    padding: '1px',
+    pointerEvents: 'none',
+    backgroundImage: 'radial-gradient(240px circle at var(--lx, -999px) var(--ly, -999px), var(--rim-light), transparent 70%), var(--rim)',
+    backgroundAttachment: 'fixed, scroll',
+    WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+    WebkitMaskComposite: 'xor',
+    mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)',
   },
-  raised: {
-    backgroundColor: 'rgba(255, 255, 255, 0.74)',
-    ...frost(28),
-    border: '1px solid rgba(255, 255, 255, 0.8)',
-    boxShadow: `${shadow.highlight}, ${shadow.md}`,
-  },
-  dialog: {
-    backgroundColor: 'rgba(250, 250, 246, 0.86)',
-    ...frost(34),
-    border: '1px solid rgba(255, 255, 255, 0.85)',
-    boxShadow: `${shadow.highlight}, ${shadow.lg}`,
-  },
-  dark: {
-    backgroundColor: 'rgba(29, 35, 15, 0.8)',
-    ...frost(26),
-    border: '1px solid rgba(255, 255, 255, 0.08)',
-    boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.07), ${shadow.md}`,
-  },
-  well: {
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-    border: `1px solid ${color.line}`,
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    inset: 0,
+    borderRadius: 'inherit',
+    pointerEvents: 'none',
+    zIndex: -1,
+    background: 'radial-gradient(420px circle at var(--lx, -999px) var(--ly, -999px), var(--glow), transparent 62%) fixed',
   },
 };
 
-/** The brand-colour mesh everything floats over. */
-export const mesh = [
-  `radial-gradient(38% 46% at 6% 4%, rgba(92, 107, 51, 0.62), transparent 70%)`,
-  `radial-gradient(32% 40% at 96% 8%, rgba(201, 164, 92, 0.55), transparent 70%)`,
-  `radial-gradient(42% 50% at 88% 96%, rgba(200, 100, 59, 0.4), transparent 72%)`,
-  `radial-gradient(40% 48% at 18% 92%, rgba(169, 180, 138, 0.62), transparent 70%)`,
-  `radial-gradient(30% 36% at 55% 45%, rgba(244, 243, 238, 0.7), transparent 75%)`,
-].join(', ');
+/** Glass surfaces. Spread into `sx`. */
+export const glass = {
+  // Only the soft background is ever behind a card, and that is already a blur:
+  // lifting its colour looks the same as blurring it and costs far less to draw.
+  card: { ...edge, background: 'var(--glass)', WebkitBackdropFilter: 'saturate(190%)', backdropFilter: 'saturate(190%)', boxShadow: 'var(--glass-shadow)' },
+  bar: { ...edge, background: 'var(--bar)', ...blur(30), boxShadow: 'var(--glass-shadow)' },
+  thick: { background: 'var(--thick)', ...blur(40), boxShadow: 'var(--thick-shadow)' },
+  smoke: { background: 'var(--smoke)', ...blur(24), color: '#fff', boxShadow: 'var(--smoke-shadow)' },
+  well: { background: 'var(--well)', boxShadow: 'var(--well-shadow)' },
+};
 
-/** A fine grain over the mesh, so the glass has something to catch. */
-export const grain = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.14 0 0 0 0 0.06 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+/** The avatar gradients. The name picks one, so a person always has the same colour. */
+const AVATARS = ['#8aa34a, #4b5a26', '#6aa2e8, #2f6fc0', '#c58ae0, #8d4bb3', '#8f8ee6, #5452c4', '#e8a17a, #b0532c', '#4fb7a8, #22766b'];
+export const avatarFill = (name = '') => {
+  let n = 0;
+  for (const ch of String(name)) n = (n * 31 + ch.codePointAt(0)) >>> 0;
+  return `linear-gradient(180deg, ${AVATARS[n % AVATARS.length]})`;
+};
 
+const SYSTEM = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif";
 export const font = {
-  display: "'Bricolage Grotesque', 'Urbanist', system-ui, sans-serif",
-  body: "'Urbanist', system-ui, -apple-system, 'Segoe UI', sans-serif",
-  mono: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+  display: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, system-ui, sans-serif",
+  body: SYSTEM,
+  mono: "ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace",
 };

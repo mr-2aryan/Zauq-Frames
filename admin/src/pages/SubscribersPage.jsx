@@ -23,7 +23,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useState } from 'react';
-import { EmptyState, Loader, PageHeader } from '../components/ui.jsx';
+import { EmptyState, Loader, PageHeader, TabLabel } from '../components/ui.jsx';
 import { api, download } from '../lib/api.js';
 import { date } from '../lib/format.js';
 import { useData, useDebounced, useUi } from '../lib/hooks.jsx';
@@ -35,15 +35,6 @@ const TABS = [
 ];
 
 const SOURCES = { footer: 'Shop footer', checkout: 'Checkout', account: 'Account' };
-
-function TabLabel({ label, count }) {
-  return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-      <span>{label}</span>
-      {count != null && <Chip size="small" label={count} sx={{ height: 20, fontSize: 12 }} />}
-    </Stack>
-  );
-}
 
 /** Copies text, with a fallback for browsers that block the clipboard API. */
 async function copyText(text) {
@@ -150,7 +141,7 @@ export default function SubscribersPage() {
       />
 
       <Card>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider', px: { xs: 1, sm: 2 } }}>
+        <Box sx={{ p: { xs: 1.75, sm: 2 }, pb: { xs: 0, sm: 0 } }}>
           <Tabs value={status} onChange={(_e, value) => setStatus(value)} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile>
             {TABS.map((t) => (
               <Tab key={t.key} value={t.key} label={<TabLabel label={t.label} count={counts?.[t.key]} />} />
@@ -159,7 +150,7 @@ export default function SubscribersPage() {
         </Box>
         <Box sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               &quot;Copy all emails&quot; and &quot;Export CSV&quot; include only people who are still subscribed. Unsubscribed people stay on the list so you know not to email them.
             </Typography>
             <TextField
@@ -208,7 +199,7 @@ export default function SubscribersPage() {
                         const busy = busyId === sub.id;
                         return (
                           <TableRow key={sub.id} hover>
-                            <TableCell sx={{ fontWeight: 700, wordBreak: 'break-all' }}>{sub.email}</TableCell>
+                            <TableCell sx={{ fontWeight: 600, wordBreak: 'break-all' }}>{sub.email}</TableCell>
                             <TableCell sx={{ whiteSpace: 'nowrap' }}>{date(sub.createdAt)}</TableCell>
                             <TableCell>{SOURCES[sub.source] ?? sub.source ?? '—'}</TableCell>
                             <TableCell>

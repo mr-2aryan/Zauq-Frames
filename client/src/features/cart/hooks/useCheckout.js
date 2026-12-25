@@ -13,6 +13,8 @@ const toOrderItem = (item) =>
         sizeId: item.sizeId,
         orientation: item.orientation,
         mat: item.mat ?? 'none',
+        finish: item.finish ?? 'black',
+        style: item.style ?? 'standard',
         quantity: item.quantity,
         crop: item.crop,
       };

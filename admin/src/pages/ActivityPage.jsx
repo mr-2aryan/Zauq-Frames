@@ -59,14 +59,14 @@ function VerifyResult({ result, onClose }) {
   if (result.ok) {
     return (
       <Alert severity="success" onClose={onClose} sx={{ mb: 2 }}>
-        <AlertTitle sx={{ fontWeight: 800 }}>The log is intact</AlertTitle>
+        <AlertTitle sx={{ fontWeight: 600 }}>The log is intact</AlertTitle>
         All {result.checked.toLocaleString('en-PK')} entries were checked. None has been changed or removed since it was written.
       </Alert>
     );
   }
   return (
     <Alert severity="error" onClose={onClose} sx={{ mb: 2 }}>
-      <AlertTitle sx={{ fontWeight: 800 }}>The log has been tampered with</AlertTitle>
+      <AlertTitle sx={{ fontWeight: 600 }}>The log has been tampered with</AlertTitle>
       {result.brokenAt ? (
         <>
           The entry from {dateTime(result.brokenAt.at)} (&quot;{result.brokenAt.action}&quot;) doesn&apos;t match what was recorded, or an entry just before it is missing.{' '}
@@ -234,7 +234,7 @@ export default function ActivityPage() {
                     </Table>
                   </Box>
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 2, px: 1, alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                       {data.total.toLocaleString('en-PK')} {data.total === 1 ? 'entry' : 'entries'}
                       {data.pages > 1 ? ` · page ${data.page} of ${data.pages}` : ''}
                     </Typography>

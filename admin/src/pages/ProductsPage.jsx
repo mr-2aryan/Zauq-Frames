@@ -23,15 +23,13 @@ import {
   TableHead,
   TableRow,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Tooltip,
   Typography,
 } from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { thumbOf } from '../components/ImageUploader.jsx';
-import { EmptyState, Framed, Loader, PageHeader, Section } from '../components/ui.jsx';
+import { EmptyState, Framed, Loader, PageHeader, Section, Segmented } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 import { SHOP_URL } from '../lib/format.js';
 import { useData, useDebounced, useUi } from '../lib/hooks.jsx';
@@ -164,7 +162,7 @@ export default function ProductsPage() {
       />
 
       <Section contentSx={{ p: 0, '&:last-child': { pb: 0 } }}>
-        <Box sx={{ p: { xs: 2, sm: 2.5 }, display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) 220px auto' }, alignItems: 'center' }}>
+        <Box sx={{ p: { xs: 2, sm: 2.5 }, display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) 220px auto' }, alignItems: 'end' }}>
           <TextField
             placeholder="Search by name or web address"
             value={search}
@@ -189,13 +187,7 @@ export default function ProductsPage() {
             ))}
             {collection !== 'all' && !collections.data?.items?.some((c) => c.slug === collection) && <MenuItem value={collection}>{collection}</MenuItem>}
           </TextField>
-          <ToggleButtonGroup size="small" exclusive value={status} onChange={(_e, value) => value && setStatus(value)} aria-label="Status" sx={{ '& .MuiToggleButton-root': { px: 2, fontWeight: 700, textTransform: 'none' } }}>
-            {STATUSES.map(([value, label]) => (
-              <ToggleButton key={value} value={value}>
-                {label}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
+          <Segmented label="Status" value={status} onChange={setStatus} options={STATUSES} />
         </Box>
 
         <Box sx={{ '& > .MuiAlert-root': { m: 2 } }}>
@@ -223,11 +215,11 @@ export default function ProductsPage() {
               />
             ) : (
               <>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', px: { xs: 2, sm: 2.5 }, pb: 1 }}>
+                <Typography variant="caption" color="textSecondary" sx={{ display: 'block', px: { xs: 2, sm: 2.5 }, pb: 1 }}>
                   {filtering ? (
                     <>
                       Showing {visible.length} of {all.length}. To change the order products appear in the shop,{' '}
-                      <MuiLink component="button" type="button" variant="caption" onClick={clearFilters} sx={{ verticalAlign: 'baseline', fontWeight: 700 }}>
+                      <MuiLink component="button" type="button" variant="caption" onClick={clearFilters} sx={{ verticalAlign: 'baseline', fontWeight: 600 }}>
                         clear the search and filters
                       </MuiLink>
                       .
@@ -238,7 +230,7 @@ export default function ProductsPage() {
                     'Use the arrows to change the order products appear in the shop.'
                   )}
                 </Typography>
-                <Box sx={{ overflowX: 'auto', borderTop: '1px solid', borderColor: 'divider' }}>
+                <Box sx={{ overflowX: 'auto', px: 1, pb: 1 }}>
                   <Table size="small" sx={{ minWidth: 820, '& td, & th': { whiteSpace: 'nowrap' } }}>
                     <TableHead>
                       <TableRow>
@@ -280,10 +272,10 @@ export default function ProductsPage() {
                               <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', py: 0.5 }}>
                                 <Framed src={thumbOf(p.cardImage ?? p.images?.[0])} size={40} landscape={p.orientation === 'landscape'} />
                                 <Box sx={{ minWidth: 0 }}>
-                                  <MuiLink component={Link} to={`/products/${p.id}`} underline="hover" color="text.primary" sx={{ fontWeight: 800, display: 'block', maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  <MuiLink component={Link} to={`/products/${p.id}`} underline="hover" color="textPrimary" sx={{ fontWeight: 600, display: 'block', maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                     {p.name}
                                   </MuiLink>
-                                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  <Typography variant="caption" color="textSecondary" sx={{ display: 'block', maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                     /products/{p.slug}
                                   </Typography>
                                 </Box>
@@ -299,10 +291,10 @@ export default function ProductsPage() {
                                   <StarIcon fontSize="small" sx={{ color: 'warning.main', verticalAlign: 'middle' }} />
                                 </Tooltip>
                               ) : (
-                                <StarBorderIcon fontSize="small" sx={{ color: 'divider', verticalAlign: 'middle' }} aria-label="Not featured" />
+                                <StarBorderIcon fontSize="small" sx={{ color: 'text.disabled', opacity: 0.6, verticalAlign: 'middle' }} aria-label="Not featured" />
                               )}
                             </TableCell>
-                            <TableCell>{p.badge ? <Chip size="small" label={p.badge} color="secondary" variant="outlined" /> : <Typography variant="body2" color="text.disabled">—</Typography>}</TableCell>
+                            <TableCell>{p.badge ? <Chip size="small" label={p.badge} color="secondary" variant="outlined" /> : <Typography variant="body2" color="textDisabled">—</Typography>}</TableCell>
                             <TableCell align="right">
                               <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
                                 <Tooltip title="Edit">

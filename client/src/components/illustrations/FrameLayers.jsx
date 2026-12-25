@@ -1,3 +1,4 @@
+import { Img } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import styles from './FrameLayers.module.css';
 import { useLoop } from './useLoop.js';
@@ -39,7 +40,7 @@ export function FrameLayers() {
             <span className={styles.sticker}>ZAUQ</span>
           </div>
           <div className={cn(styles.layer, styles.print)}>
-            <img src={ART} alt="" />
+            <Img src={ART} sizes="310px" alt="" />
           </div>
           <div className={cn(styles.layer, styles.mat)} />
           <div className={cn(styles.layer, styles.frame)} />

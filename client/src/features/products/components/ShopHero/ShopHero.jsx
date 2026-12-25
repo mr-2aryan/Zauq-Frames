@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router';
 import { ArchIcon, GridIcon, ImageIcon, PaletteIcon, PenNibIcon, ShapesIcon } from '@/components/icons';
-import { Breadcrumbs, Container } from '@/components/ui';
+import { Breadcrumbs, Container, Img } from '@/components/ui';
 import { collectionPath, productPath, ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { useCatalog } from '@/context/catalog/useCatalog';
@@ -88,7 +88,7 @@ export function ShopHero({ headingId, title, total, description, breadcrumbs, co
           <p className={styles.lead} data-reveal="fade-up" style={{ '--reveal-delay': '80ms' }}>
             {description ?? (
               <>
-                Calligraphy, modern prints and pop culture — every piece printed, framed by hand and offered in six sizes
+                Calligraphy, modern prints and pop culture — every piece printed, framed by hand and offered in seven sizes
                 {fromPrice && (
                   <>
                     , from <strong>{fromPrice}</strong>
@@ -149,7 +149,7 @@ export function ShopHero({ headingId, title, total, description, breadcrumbs, co
         <div key={setKey} className={cn(styles.fan, LANDSCAPE_SETS.has(setKey) && styles.landscape)} data-reveal="fade-left" style={{ '--reveal-delay': '120ms' }}>
           {HERO_SETS[setKey].map((frame, index) => (
             <Link key={frame.slug} to={productPath(frame.slug)} className={cn(styles.frame, styles[`frame${index}`])} aria-label={frame.name}>
-              <img src={frame.image} alt="" className={styles.frameImage} />
+              <Img src={frame.image} sizes="240px" loading="eager" alt="" className={styles.frameImage} />
             </Link>
           ))}
           <p className={styles.offer}>

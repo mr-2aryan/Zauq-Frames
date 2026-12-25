@@ -38,7 +38,7 @@ export function productSeo(product, catalog) {
 export function collectionSeo(collection, catalog) {
   const min = Math.min(...catalog.sizes.map((s) => s.salePrice));
   const title = collection.seo?.metaTitle || `${COLLECTION_TITLE[collection.slug] ?? `${collection.name} Frames in Pakistan`} – From Rs ${rs(min)} | ${SITE_NAME}`;
-  const description = collection.seo?.metaDescription || clip(`${collection.description} Framed in black with a free white mat, six sizes from Rs ${rs(min)}. Delivered anywhere in Pakistan.`);
+  const description = collection.seo?.metaDescription || clip(`${collection.description} Framed in black with a free white mat, seven sizes from Rs ${rs(min)}. Delivered anywhere in Pakistan.`);
   return { title, description };
 }
 

@@ -70,6 +70,19 @@
   opacity: 1;
 }
 
+/* Taking the place of the server's plain page, which shows the same opening: straight in. */
+:global(html[data-instant]) .immersive .stage {
+  opacity: 1;
+  transition: none;
+}
+
+.instant .hero > *,
+.opening .word,
+.opening .posterFrame,
+.opening .nowThumb {
+  animation: none;
+}
+
 /* With the header away (the story), the stage sits in the middle of the screen:
    it normally starts a header below the top and stops a top bar short of the bottom. */
 :global(html[data-immersed]) .stage {

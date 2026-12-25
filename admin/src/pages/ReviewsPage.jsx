@@ -29,7 +29,8 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
-import { EmptyState, Loader, PageHeader } from '../components/ui.jsx';
+import { EmptyState, Loader, PageHeader, TabLabel } from '../components/ui.jsx';
+import { glass } from '../design/tokens.js';
 import { api, ApiError } from '../lib/api.js';
 import { dateTime } from '../lib/format.js';
 import { useData, useDebounced, useUi } from '../lib/hooks.jsx';
@@ -40,15 +41,6 @@ const STATUS = {
   rejected: { label: 'Rejected', tab: 'Rejected', color: 'default' },
 };
 const TABS = ['pending', 'approved', 'rejected', 'all'];
-
-function TabLabel({ label, count }) {
-  return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-      <span>{label}</span>
-      {count != null && <Chip size="small" label={count} sx={{ height: 20, fontSize: 12 }} />}
-    </Stack>
-  );
-}
 
 function ReviewCard({ review, busy, onStatus, onEdit, onDelete }) {
   const s = STATUS[review.status] ?? { label: review.status, color: 'default' };
@@ -64,7 +56,7 @@ function ReviewCard({ review, busy, onStatus, onEdit, onDelete }) {
 
         <Stack useFlexGap direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
           <Rating value={review.rating} readOnly size="small" />
-          <Typography variant="body2" sx={{ fontWeight: 700 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {review.name}
             {review.city ? `, ${review.city}` : ''}
           </Typography>
@@ -77,21 +69,21 @@ function ReviewCard({ review, busy, onStatus, onEdit, onDelete }) {
         <Stack useFlexGap direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}>
           {review.verified && <Chip size="small" color="success" icon={<VerifiedIcon />} label="Verified purchase" />}
           {review.orderId && (
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" color="textSecondary">
               Order{' '}
-              <MuiLink component={RouterLink} to={`/orders/${encodeURIComponent(review.orderId)}`} underline="hover" sx={{ fontWeight: 700 }}>
+              <MuiLink component={RouterLink} to={`/orders/${encodeURIComponent(review.orderId)}`} underline="hover" sx={{ fontWeight: 600 }}>
                 {review.orderId}
               </MuiLink>
             </Typography>
           )}
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="textSecondary">
             {dateTime(review.createdAt)}
           </Typography>
         </Stack>
 
         {review.adminNote && (
-          <Box sx={{ bgcolor: 'rgba(255,255,255,.6)', border: '1px solid rgba(38,44,20,.08)', borderRadius: 2, px: 1.5, py: 1 }}>
-            <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
+          <Box sx={{ ...glass.well, borderRadius: '14px', px: 1.5, py: 1 }}>
+            <Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600 }}>
               Admin note (only admins see this)
             </Typography>
             <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
@@ -176,10 +168,10 @@ function EditReviewDialog({ review, onClose, onSaved }) {
   return (
     <Dialog open onClose={saving ? undefined : onClose} fullWidth maxWidth="sm" fullScreen={phone}>
       <Box component="form" onSubmit={save} noValidate sx={{ display: 'contents' }}>
-        <DialogTitle sx={{ fontWeight: 800 }}>Edit review</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>Edit review</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.5}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               On {review.productName}. Fix a typo or remove personal details. Changes show in the shop straight away if the review is approved.
             </Typography>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
@@ -187,7 +179,7 @@ function EditReviewDialog({ review, onClose, onSaved }) {
               <TextField label="City" value={form.city} onChange={set('city')} error={Boolean(errors.city)} helperText={errors.city ?? 'Optional'} />
             </Box>
             <Box>
-              <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
                 Rating
               </Typography>
               <Rating value={form.rating} onChange={(_e, value) => setForm((f) => ({ ...f, rating: value ?? f.rating }))} />
@@ -281,7 +273,7 @@ export default function ReviewsPage() {
       </Alert>
 
       <Card sx={{ mb: 2 }}>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider', px: { xs: 1, sm: 2 } }}>
+        <Box sx={{ p: { xs: 1.75, sm: 2 }, pb: { xs: 0, sm: 0 } }}>
           <Tabs value={status} onChange={(_e, value) => setStatus(value)} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile>
             {TABS.map((key) => (
               <Tab key={key} value={key} label={<TabLabel label={key === 'all' ? 'All' : STATUS[key].tab} count={countFor(key)} />} />

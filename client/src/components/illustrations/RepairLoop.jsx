@@ -1,3 +1,4 @@
+import { Img } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import styles from './RepairLoop.module.css';
 import { useLoop } from './useLoop.js';
@@ -35,7 +36,7 @@ export function RepairLoop() {
         {/* The frame: crooked, a corner split — until it's put right. */}
         <div className={styles.frame}>
           <span className={styles.backing} />
-          <img src={ART} alt="" className={styles.art} />
+          <Img src={ART} sizes="220px" alt="" className={styles.art} />
           {/* The print's corner, folded over. */}
           <span className={styles.flapShadow}>
             <span className={styles.flap} />
@@ -71,7 +72,7 @@ export function RepairLoop() {
         {/* Photos, sent. */}
         {[0, 1].map((index) => (
           <span key={index} className={styles.snap} style={{ '--i': index }}>
-            <img src={ART} alt="" />
+            <Img src={ART} sizes="220px" alt="" />
           </span>
         ))}
 

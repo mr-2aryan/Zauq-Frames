@@ -1,6 +1,7 @@
 import { env } from '../../config/env.js';
 import { blogService } from '../blog/blog.service.js';
 import { framesService } from '../frames/frames.service.js';
+import { IMAGE_WIDTHS } from '../images/images.routes.js';
 import { productsRepository } from '../products/products.repository.js';
 import { productsService } from '../products/products.service.js';
 import { reviewsRepository } from '../reviews/reviews.repository.js';
@@ -28,10 +29,10 @@ export const SITE = {
 
 /** Pages that exist in the shop: title, description and heading for search engines. `{min}`, `{fee}` are filled in. */
 const PAGES = {
-  '/': { title: 'Framed Wall Art & Custom Photo Frames in Pakistan | Zauq Frames', description: 'Islamic calligraphy, modern prints, posters and custom photo frames, made to order in Rawalpindi. Six sizes from Rs {min}. Rs {fee} delivery anywhere in Pakistan, cash on delivery.', h1: 'Framed wall art and custom photo frames, made in Pakistan' },
-  '/shop': { title: 'Shop Framed Wall Art in Pakistan – From Rs {min} | Zauq Frames', description: 'Browse framed Islamic calligraphy, modern wall art, posters and heritage prints. Black frame, free white mat, six sizes from Rs {min}, delivered anywhere in Pakistan.', h1: 'Shop framed wall art' },
-  '/custom-frames': { title: 'Custom Photo Frames in Pakistan – From Rs {min} | Zauq Frames', description: 'Upload your photo and we print and frame it by hand in Rawalpindi. Six sizes from 8×10 to 36×48 in, portrait or landscape, free white mat. Rs {fee} delivery, cash on delivery.', h1: 'Custom photo frames from your own photo' },
-  '/sizes': { title: 'Frame Sizes & Prices in Pakistan | Zauq Frames', description: 'All six frame sizes from 8×10 to 36×48 in, with prices from Rs {min}, centimetres and where each size works best.', h1: 'Frame sizes and prices' },
+  '/': { title: 'Framed Wall Art & Custom Photo Frames in Pakistan | Zauq Frames', description: 'Islamic calligraphy, modern prints, posters and custom photo frames, made to order in Rawalpindi. Seven sizes from Rs {min}. Rs {fee} delivery anywhere in Pakistan, cash on delivery.', h1: 'Framed wall art and custom photo frames, made in Pakistan' },
+  '/shop': { title: 'Shop Framed Wall Art in Pakistan – From Rs {min} | Zauq Frames', description: 'Browse framed Islamic calligraphy, modern wall art, posters and heritage prints. Black frame, free white mat, seven sizes from Rs {min}, delivered anywhere in Pakistan.', h1: 'Shop framed wall art' },
+  '/custom-frames': { title: 'Custom Photo Frames in Pakistan – From Rs {min} | Zauq Frames', description: 'Upload your photo and we print and frame it by hand in Rawalpindi. Seven sizes from 6×8 to 36×48 in, black, dark brown or golden frame, free white mat. Rs {fee} delivery, cash on delivery.', h1: 'Custom photo frames from your own photo' },
+  '/sizes': { title: 'Frame Sizes & Prices in Pakistan | Zauq Frames', description: 'All seven frame sizes from 6×8 to 36×48 in, with prices from Rs {min}, centimetres and where each size works best.', h1: 'Frame sizes and prices' },
   '/about': { title: 'Our story | Zauq Frames', description: 'Zauq Frames makes framed wall art and custom photo frames to order in Rawalpindi, delivered ready to hang across Pakistan.', h1: 'Our story' },
   '/craftsmanship': { title: 'Craftsmanship | Zauq Frames', description: 'How every Zauq frame is made: printed in high quality, framed by hand in Rawalpindi, checked, packed securely and delivered ready to hang.', h1: 'How every frame is made' },
   '/contact': { title: 'Contact us | Zauq Frames', description: 'Contact Zauq Frames about sizes, custom photo frames, an order or framing for a business — on WhatsApp, by phone or email, Mon–Sat 9 am – 6 pm.', h1: 'Contact us' },
@@ -50,6 +51,14 @@ const PRIVATE = { '/cart': 'Your cart', '/checkout': 'Checkout', '/account': 'Yo
 
 const esc = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+/**
+ * One of the shop's pictures, at the size it is shown (modules/images). The same choices as
+ * the shop's own <Img> (client/src/components/ui/Img), so the browser downloads it once.
+ */
+const picture = (url, sizes, alt) =>
+  /^\/(images|media)\//.test(url ?? '')
+    ? `<img alt="${esc(alt)}" fetchpriority="high" sizes="${sizes}" srcset="${esc(IMAGE_WIDTHS.map((w) => `/img/${w}${url} ${w}w`).join(', '))}" src="${esc(`/img/640${url}`)}">`
+    : `<img alt="${esc(alt)}" src="${esc(url)}">`;
 const absolute = (url) => (!url ? '' : /^https?:\/\//.test(url) ? url : `${env.publicUrl}${url.startsWith('/') ? '' : '/'}${url}`);
 // ---------- Structured data ----------
 
@@ -128,10 +137,46 @@ async function productLd(product, catalog, url) {
 }
 
 // ---------- Plain HTML content (inside #root, replaced by React on load) ----------
+// It is also the first thing a visitor sees, so it is laid out like the shop's own header
+// and page tops. Its styles are in client/index.html, sent with the page.
 
-function shell(collections, content) {
-  const nav = [['/shop', 'Shop all'], ...collections.map((c) => [`/collections/${c.slug}`, c.name]), ['/custom-frames', 'Custom photo frames'], ['/sizes', 'Sizes & prices'], ['/blog', 'Blog'], ['/about', 'About'], ['/contact', 'Contact']];
-  return `<div class="seo-shell"><header><a href="/"><strong>ZAUQ</strong> Premium Frames</a><nav>${nav.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join(' ')}</nav></header><main>${content}</main><footer><p>Zauq Frames · Framed by hand in ${SITE.city}, Pakistan · WhatsApp ${SITE.phoneDisplay} · ${SITE.email} · ${SITE.hours}</p><nav><a href="/help">FAQs</a> <a href="/help/shipping">Shipping</a> <a href="/help/returns">Returns</a> <a href="/help/care">Care</a> <a href="/legal/terms">Terms</a> <a href="/legal/privacy">Privacy</a> <a href="/legal/refunds">Refunds</a></nav></footer></div>`;
+const icon = (paths, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ARROW = icon('<path d="M5 12h14M13 6l6 6-6 6"/>', 18);
+const BAG = icon('<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', 19);
+const MENU = icon('<path d="M4 7h16M4 12h16M4 17h16"/>', 23);
+
+/** The band at the top of a page: its title and a line of text. */
+const band = (title, lead, before = '') => `<section class="s-band"><div class="s-in">${before}<h1>${title}</h1>${lead ? `<p>${lead}</p>` : ''}</div></section>`;
+const body = (content) => (content ? `<div class="s-in s-body">${content}</div>` : '');
+
+function shell(collections, content, catalog) {
+  const nav = [['/shop', 'Shop all'], ...collections.map((c) => [`/collections/${c.slug}`, c.shortName ?? c.name])];
+  const more = [['/sizes', 'Sizes & prices'], ['/blog', 'Blog'], ['/about', 'About'], ['/contact', 'Contact'], ['/help', 'FAQs'], ['/help/shipping', 'Shipping'], ['/help/returns', 'Returns'], ['/help/care', 'Care'], ['/legal/terms', 'Terms'], ['/legal/privacy', 'Privacy'], ['/legal/refunds', 'Refunds']];
+  const links = (items) => items.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join(' ');
+  const offer = catalog.promotion.percentOff > 0 ? `<span>${esc(catalog.promotion.label)} this month ·</span> ` : '';
+  return (
+    `<div class="seo-shell"><p class="s-top">${offer}Flat Rs ${rs(catalog.deliveryFee)} delivery across Pakistan</p>` +
+    `<header><div class="s-in"><a class="s-logo" href="/"><b>ZAUQ</b> <span>PREMIUM FRAMES</span></a><nav>${links(nav)} <a class="s-custom" href="/custom-frames">Custom frames</a></nav>` +
+    `<span class="s-end"><a class="s-cart" href="/cart" aria-label="Cart">${BAG}<span>Cart</span></a><a class="s-menu" href="/shop" aria-label="Browse the shop">${MENU}</a></span></div><i class="s-load"></i></header>` +
+    `<main>${content}</main>` +
+    `<footer><div class="s-in"><p>Zauq Frames · Framed by hand in ${SITE.city}, Pakistan · WhatsApp ${SITE.phoneDisplay} · ${SITE.email} · ${SITE.hours}</p><nav>${links(more)}</nav></div></footer></div>`
+  );
+}
+
+/** The home page's opening, as in client/src/features/home/components/Experience. */
+function homeHero(collections, catalog) {
+  const designs = collections.reduce((sum, c) => sum + (c.productCount ?? 0), 0);
+  const art = '/images/hero/3d/vinyl-dance.jpg';
+  const count = collections.find((c) => c.slug === 'modern-minimal')?.productCount;
+  return (
+    `<section class="s-hero"><i class="s-rings"></i><span class="s-word" aria-hidden="true">Modern</span><div class="s-in"><div class="s-copy">` +
+    `<h1>Framed wall art · made to order in Pakistan</h1><p class="s-display">Taste, <span>properly</span> framed.</p>` +
+    `<p class="s-lead">Every piece is printed, framed by hand in ${SITE.city} and delivered across Pakistan.</p>` +
+    `<dl><div><dt>Designs</dt><dd>${designs}</dd></div><div><dt>Frame sizes</dt><dd>${catalog.sizes.length}</dd></div><div><dt>Day delivery</dt><dd>${esc(SITE.leadTime.replace(' days', ''))}</dd></div></dl>` +
+    `<div class="s-actions"><a class="s-btn" href="/collections/modern-minimal">Shop Modern &amp; Minimal ${ARROW}</a>` +
+    `<a class="s-now" href="/products/vinyl-dance"><img src="/img/160${art}" alt="" width="30" height="42"><span><small>Now showing · 01 / 05</small><strong>Vinyl Dance</strong><em>Modern &amp; Minimal${count ? ` · ${count} pieces` : ''}</em></span></a></div></div></div>` +
+    `<div class="s-stage"><picture><source media="(max-width: 860px)" srcset="/img/640${art}"><img class="s-poster" src="/img/900${art}" alt="Vinyl Dance, framed" fetchpriority="high"></picture></div></section>`
+  );
 }
 
 const sizeTable = (catalog) =>
@@ -178,11 +223,11 @@ export async function renderPage(pathname, query = {}) {
   const notFound = (what = 'page') => ({
     status: 404,
     head: { title: `Page not found | ${SITE.name}`, description: `We couldn’t find that ${what}.`, robots: 'noindex, follow' },
-    body: shell(collections, `<h1>We couldn’t find that ${esc(what)}</h1><p>It may have moved. <a href="/shop">Browse all frames</a> or <a href="/">go to the home page</a>.</p>`),
+    body: shell(collections, band(`We couldn’t find that ${esc(what)}`, 'It may have moved. <a href="/shop">Browse all frames</a> or <a href="/">go to the home page</a>.'), catalog),
   });
 
   if (PRIVATE[pathname]) {
-    return { status: 200, head: { title: `${PRIVATE[pathname]} | ${SITE.name}`, description: `${PRIVATE[pathname]} at ${SITE.name}.`, robots: 'noindex, follow' }, body: shell(collections, `<h1>${esc(PRIVATE[pathname])}</h1>`) };
+    return { status: 200, head: { title: `${PRIVATE[pathname]} | ${SITE.name}`, description: `${PRIVATE[pathname]} at ${SITE.name}.`, robots: 'noindex, follow' }, body: shell(collections, body(`<h1>${esc(PRIVATE[pathname])}</h1>`), catalog) };
   }
 
   // Products: /products/:slug (old addresses redirect to the new one).
@@ -212,12 +257,13 @@ export async function renderPage(pathname, query = {}) {
       },
       body: shell(
         collections,
-        `<nav aria-label="Breadcrumb"><a href="/">Home</a> › ${collection ? `<a href="/collections/${collection.slug}">${esc(collection.name)}</a> › ` : ''}${esc(product.name)}</nav>` +
-          `<h1>${esc(product.name)} — ${esc(NOUN[product.collection] ?? 'Framed art')}</h1>` +
-          `<img src="${esc(product.images[0])}" alt="${esc(`${product.name}, framed`)}" width="600">` +
+        `<div class="s-in s-product"><nav aria-label="Breadcrumb"><a href="/">Home</a> › ${collection ? `<a href="/collections/${collection.slug}">${esc(collection.name)}</a> › ` : ''}${esc(product.name)}</nav>` +
+          `${picture(product.images[0], '(max-width: 860px) 100vw, 650px', `${product.name}, framed`)}` +
+          `<div><h1>${esc(product.name)} — ${esc(NOUN[product.collection] ?? 'Framed art')}</h1>` +
           `<p>${esc(product.summary)}</p><p>${esc(product.description)}</p>` +
-          `<h2>Sizes and prices</h2>${sizeTable(catalog)}<p>Black frame, free white mat on request. Made to order in ${SITE.city} in about ${SITE.leadTime}; Rs ${rs(catalog.deliveryFee)} delivery anywhere in Pakistan; cash on delivery.</p>` +
-          (product.related?.length ? `<h2>More from ${esc(collection?.name ?? 'the shop')}</h2>${productLinks(product.related)}` : ''),
+          `<h2>Sizes and prices</h2>${sizeTable(catalog)}<p>Black frame, free white mat on request. Made to order in ${SITE.city} in about ${SITE.leadTime}; Rs ${rs(catalog.deliveryFee)} delivery anywhere in Pakistan; cash on delivery.</p></div></div>` +
+          body(product.related?.length ? `<h2>More from ${esc(collection?.name ?? 'the shop')}</h2>${productLinks(product.related)}` : ''),
+        catalog,
       ),
     };
   }
@@ -243,7 +289,7 @@ export async function renderPage(pathname, query = {}) {
           breadcrumbs([['Home', '/'], ['Shop', '/shop'], [collection.name, `/collections/${collection.slug}`]]),
         ],
       },
-      body: shell(collections, `<h1>${esc(COLLECTION_TITLE[collection.slug]?.replace(' in Pakistan', '') ?? collection.name)}</h1><p>${esc(collection.description)}</p>${productLinks(items)}<h2>Sizes and prices</h2>${sizeTable(catalog)}`),
+      body: shell(collections, band(esc(COLLECTION_TITLE[collection.slug]?.replace(' in Pakistan', '') ?? collection.name), esc(collection.description)) + body(`${productLinks(items)}<h2>Sizes and prices</h2>${sizeTable(catalog)}`), catalog),
     };
   }
 
@@ -270,7 +316,7 @@ export async function renderPage(pathname, query = {}) {
           breadcrumbs([['Home', '/'], ['Blog', '/blog'], [post.title, `/blog/${post.slug}`]]),
         ],
       },
-      body: shell(collections, `<article><h1>${esc(post.title)}</h1><p>${esc(post.excerpt)}</p>${post.body.map(blockHtml).join('')}</article>${post.related?.length ? `<h2>Related reading</h2><ul>${post.related.map((r) => `<li><a href="/blog/${r.slug}">${esc(r.title)}</a></li>`).join('')}</ul>` : ''}`),
+      body: shell(collections, `<article>${band(esc(post.title), esc(post.excerpt))}${body(post.body.map(blockHtml).join(''))}</article>${body(post.related?.length ? `<h2>Related reading</h2><ul>${post.related.map((r) => `<li><a href="/blog/${r.slug}">${esc(r.title)}</a></li>`).join('')}</ul>` : '')}`, catalog),
     };
   }
 
@@ -285,7 +331,9 @@ export async function renderPage(pathname, query = {}) {
   }
 
   const jsonLd = pathname === '/' ? [organization(catalog), website()] : pathname === '/contact' ? [organization(catalog)] : [];
-  let content = `<h1>${esc(page.h1)}</h1><p>${esc(fill(page.description, catalog))}</p>`;
+  const intro = esc(fill(page.description, catalog));
+  const top = pathname === '/' ? homeHero(collections, catalog) : band(esc(page.h1), intro);
+  let content = pathname === '/' ? `<h2>${esc(page.h1)}</h2><p>${intro}</p>` : '';
   if (pathname === '/' || pathname === '/shop') {
     const { items } = await productsService.list({ featured: pathname === '/' });
     content += `<h2>Collections</h2><ul>${collections.map((c) => `<li><a href="/collections/${c.slug}">${esc(c.name)}</a> — ${esc(c.description)}</li>`).join('')}</ul><h2>${pathname === '/' ? 'Featured pieces' : 'All pieces'}</h2>${productLinks(items)}`;
@@ -295,7 +343,7 @@ export async function renderPage(pathname, query = {}) {
     const { items } = await blogService.list();
     content += `<ul>${items.map((p) => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a> — ${esc(p.excerpt)}</li>`).join('')}</ul>`;
   }
-  return { status: 200, head: { title: fill(page.title, catalog), description: fill(page.description, catalog), canonical, jsonLd, image: '/images/products/badshahi-mosque-scene1.jpg' }, body: shell(collections, content) };
+  return { status: 200, head: { title: fill(page.title, catalog), description: fill(page.description, catalog), canonical, jsonLd, image: '/images/products/badshahi-mosque-scene1.jpg' }, body: shell(collections, top + body(content), catalog) };
 }
 
 /** The <head> tags for a rendered page. */

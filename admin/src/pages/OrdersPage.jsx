@@ -8,6 +8,7 @@ import {
   Card,
   Chip,
   IconButton,
+  InputAdornment,
   MenuItem,
   Pagination,
   Stack,
@@ -24,7 +25,8 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { EmptyState, ErrorState, Framed, Loading, PageHeader, StatusChip } from '../components/ui.jsx';
+import { SearchIcon } from '../components/icons.jsx';
+import { EmptyState, ErrorState, Framed, Loading, PageHeader, Person, StatusChip, TabLabel } from '../components/ui.jsx';
 import { api, download } from '../lib/api.js';
 import { ago, dateTime, money, ORDER_STATUS, ORDER_STATUS_KEYS, PAYMENT_METHOD, whatsapp } from '../lib/format.js';
 import { useData, useDebounced, useUi } from '../lib/hooks.jsx';
@@ -86,18 +88,35 @@ export default function OrdersPage() {
         }
       />
       <Card>
-        <Tabs value={tab} onChange={(_e, v) => setTab(v)} variant="scrollable" scrollButtons="auto" sx={{ borderBottom: '1px solid', borderColor: 'divider', px: 1 }}>
-          <Tab value="all" label={`All (${active})`} />
-          {ORDER_STATUS_KEYS.map((s) => (
-            <Tab key={s} value={s} label={`${ORDER_STATUS[s].label} (${counts[s] ?? 0})`} />
-          ))}
-          <Tab value="bin" label="Recycle bin" />
-        </Tabs>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ p: 2 }}>
-          <TextField placeholder="Search order no., name, phone, city…" value={q} onChange={(e) => setQ(e.target.value)} sx={{ flex: 2 }} />
+        <Box sx={{ p: 1.75, pb: 0 }}>
+          <Tabs value={tab} onChange={(_e, v) => setTab(v)} variant="scrollable" scrollButtons="auto" aria-label="Order status">
+            <Tab value="all" label={<TabLabel label="All" count={active} />} />
+            {ORDER_STATUS_KEYS.map((s) => (
+              <Tab key={s} value={s} label={<TabLabel label={ORDER_STATUS[s].label} count={counts[s] ?? 0} />} />
+            ))}
+            <Tab value="bin" label="Recycle bin" />
+          </Tabs>
+        </Box>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ p: 1.75, alignItems: { md: 'flex-end' } }}>
+          <TextField
+            placeholder="Search order no., name, phone, city…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            sx={{ flex: 2 }}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ fontSize: 18 }} />
+                  </InputAdornment>
+                ),
+              },
+              htmlInput: { 'aria-label': 'Search orders' },
+            }}
+          />
           <TextField type="date" label="From" value={params.get('from') ?? ''} onChange={(e) => update({ from: e.target.value })} slotProps={{ inputLabel: { shrink: true } }} sx={{ flex: 1 }} />
           <TextField type="date" label="To" value={params.get('to') ?? ''} onChange={(e) => update({ to: e.target.value })} slotProps={{ inputLabel: { shrink: true } }} sx={{ flex: 1 }} />
-          <TextField select label="Payment" value={params.get('payment') ?? ''} onChange={(e) => update({ payment: e.target.value })} sx={{ flex: 1 }}>
+          <TextField select label="Payment" slotProps={{ select: { displayEmpty: true } }} value={params.get('payment') ?? ''} onChange={(e) => update({ payment: e.target.value })} sx={{ flex: 1 }}>
             <MenuItem value="">All</MenuItem>
             <MenuItem value="unpaid">Not paid yet</MenuItem>
             <MenuItem value="paid">Paid</MenuItem>
@@ -129,40 +148,45 @@ export default function OrdersPage() {
                 {data.items.map((o) => (
                   <TableRow key={o.id} hover sx={{ cursor: tab === 'bin' ? 'default' : 'pointer' }} onClick={() => tab !== 'bin' && navigate(`/orders/${o.id}`)}>
                     <TableCell>
-                      <Typography sx={{ fontWeight: 800 }} component={tab === 'bin' ? 'span' : Link} to={`/orders/${o.id}`} onClick={(e) => e.stopPropagation()} color="inherit" style={{ textDecoration: 'none' }}>
+                      <Typography sx={{ fontWeight: 600 }} component={tab === 'bin' ? 'span' : Link} to={`/orders/${o.id}`} onClick={(e) => e.stopPropagation()} color="inherit" style={{ textDecoration: 'none' }}>
                         {o.id}
                       </Typography>
                       <Tooltip title={dateTime(o.createdAt)}>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                        <Typography variant="caption" color="textSecondary" sx={{ display: 'block' }}>
                           {ago(o.createdAt)}
                         </Typography>
                       </Tooltip>
                     </TableCell>
                     <TableCell>
-                      <Framed src={o.image} size={34} />
+                      <Framed src={o.image} size={34} finish={o.finish} />
                     </TableCell>
                     <TableCell>
-                      <Typography sx={{ fontWeight: 700 }}>{o.customer.name}</Typography>
-                      <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-                        <Typography variant="caption" color="text.secondary">
-                          {o.customer.city} · {o.customer.phone}
-                        </Typography>
-                        <Tooltip title="WhatsApp">
-                          <IconButton size="small" component="a" href={whatsapp(o.customer.phone, `Hi ${o.customer.name.split(' ')[0]}, this is Zauq Frames about your order ${o.id}.`)} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()} aria-label="WhatsApp the customer">
-                            <WhatsAppIcon sx={{ fontSize: 16, color: '#1f9d55' }} />
-                          </IconButton>
-                        </Tooltip>
+                      <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
+                        <Person name={o.customer.name} size={34} />
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography sx={{ fontWeight: 600 }}>{o.customer.name}</Typography>
+                          <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+                            <Typography variant="caption" color="textSecondary">
+                              {o.customer.city} · {o.customer.phone}
+                            </Typography>
+                            <Tooltip title="WhatsApp">
+                              <IconButton size="small" component="a" href={whatsapp(o.customer.phone, `Hi ${o.customer.name.split(' ')[0]}, this is Zauq Frames about your order ${o.id}.`)} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()} aria-label="WhatsApp the customer">
+                                <WhatsAppIcon sx={{ fontSize: 16, color: 'success.main' }} />
+                              </IconButton>
+                            </Tooltip>
+                          </Stack>
+                        </Box>
                       </Stack>
                     </TableCell>
                     <TableCell align="center">{o.pieces}</TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 800 }}>
+                    <TableCell align="right" sx={{ fontWeight: 600 }}>
                       {money(o.total)}
                     </TableCell>
                     <TableCell>
                       <Typography variant="caption" sx={{ display: 'block' }}>
                         {PAYMENT_METHOD[o.paymentMethod] ?? o.paymentMethod}
                       </Typography>
-                      <Chip size="small" label={o.paymentStatus === 'paid' ? 'Paid' : 'Not paid'} color={o.paymentStatus === 'paid' ? 'success' : 'default'} variant="outlined" />
+                      <Chip size="small" label={o.paymentStatus === 'paid' ? 'Paid' : 'Not paid'} color={o.paymentStatus === 'paid' ? 'success' : 'warning'} />
                     </TableCell>
                     <TableCell>
                       <StatusChip status={o.status} />

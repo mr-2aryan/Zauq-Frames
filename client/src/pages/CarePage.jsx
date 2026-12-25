@@ -117,7 +117,7 @@ export default function CarePage() {
 
       <CtaBand
         title="Ready for another wall?"
-        text="Every piece comes ready to hang, in six sizes."
+        text="Every piece comes ready to hang, in seven sizes."
         actions={
           <>
             <Button to={ROUTES.shop} variant="light" size="lg">

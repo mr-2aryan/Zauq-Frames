@@ -38,7 +38,7 @@ const breathe = keyframes`
 function Opening() {
   return (
     <Box sx={{ minHeight: '100dvh', display: 'grid', placeItems: 'center' }} aria-busy="true" aria-label="Opening the admin">
-      <Typography sx={{ fontFamily: font.display, fontWeight: 800, letterSpacing: '0.18em', fontSize: 26, color: color.olive700, animation: `${breathe} 1.6s ease-in-out infinite` }}>ZAUQ</Typography>
+      <Typography sx={{ fontFamily: font.display, fontWeight: 800, letterSpacing: '0.18em', fontSize: 26, color: color.accent, animation: `${breathe} 1.6s ease-in-out infinite` }}>ZAUQ</Typography>
     </Box>
   );
 }

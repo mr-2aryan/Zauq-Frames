@@ -37,43 +37,36 @@ export function PhotoDropzone({ inputId, fileName, error, onSelect, onRemove }) 
 
   return (
     <>
-      <label
-        htmlFor={inputId}
-        className={cn(styles.dropzone, isDragOver && styles.dragOver)}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        <span className={styles.icon}>
-          <UploadIcon size={24} />
-        </span>
-        <span className={styles.text}>
-          <span className={styles.title}>Drag &amp; drop or click to browse</span>
-          <span className={styles.hint}>JPG or PNG, up to {PHOTO_RULES.maxMb} MB. Higher resolution prints sharper.</span>
-        </span>
-        <input
-          id={inputId}
-          type="file"
-          accept={PHOTO_RULES.accept}
-          className={cn('sr-only', styles.input)}
-          aria-invalid={Boolean(error)}
-          onChange={handleChange}
-        />
-      </label>
+      <div className={cn(styles.dropzone, isDragOver && styles.dragOver)} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
+        <label htmlFor={inputId} className={styles.pick}>
+          <span className={styles.icon}>
+            <UploadIcon size={20} />
+          </span>
+          <span className={styles.text}>
+            <span className={styles.title}>{fileName ?? 'Drag & drop or click to browse'}</span>
+            <span className={styles.hint}>{fileName ? 'Click to choose another photo' : `JPG or PNG, up to ${PHOTO_RULES.maxMb} MB. Higher resolution prints sharper.`}</span>
+          </span>
+          <input
+            id={inputId}
+            type="file"
+            accept={PHOTO_RULES.accept}
+            className={cn('sr-only', styles.input)}
+            aria-label={fileName ? `Your photo: ${fileName}. Choose another` : undefined}
+            aria-invalid={Boolean(error)}
+            onChange={handleChange}
+          />
+        </label>
+        {fileName && (
+          <Button variant="ghost" size="sm" onClick={onRemove}>
+            Remove
+          </Button>
+        )}
+      </div>
 
       {error && (
         <p role="alert" className={styles.error}>
           {error}
         </p>
-      )}
-
-      {fileName && (
-        <div className={styles.selected}>
-          <span className={styles.fileName}>{fileName}</span>
-          <Button variant="ghost" size="sm" onClick={onRemove}>
-            Remove
-          </Button>
-        </div>
       )}
     </>
   );

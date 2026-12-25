@@ -91,7 +91,7 @@
   box-sizing: content-box;
   width: calc(var(--w) * var(--ppi));
   height: calc(var(--h) * var(--ppi));
-  border: 4px solid #0b0c07;
+  border: calc(4px * var(--edge, 1)) solid #0b0c07;
   background: #0b0c07;
   box-shadow: 0 12px 22px rgba(0, 0, 0, 0.45);
 }

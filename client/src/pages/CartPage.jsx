@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { PageHero } from '@/components/common';
 import { ArrowRightIcon, BoxIcon, HangIcon, ImageIcon, TruckIcon, WhatsAppIcon } from '@/components/icons';
-import { Button, Container, Section, SectionHeader } from '@/components/ui';
+import { Button, Container, Img, Section, SectionHeader } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { useCart } from '@/context/cart/useCart';
@@ -57,7 +57,7 @@ export default function CartPage() {
             className={cn(styles.mini, thumb.framed ? thumb.landscape && styles.miniLandscape : styles.miniPhoto)}
             style={{ '--i': index - (thumbs.length - 1) / 2 }}
           >
-            <img src={thumb.src} alt="" style={thumb.crop ? { objectPosition: `${thumb.crop.x}% ${thumb.crop.y}%` } : undefined} />
+            <Img src={thumb.src} sizes="100px" alt="" style={thumb.crop ? { objectPosition: `${thumb.crop.x}% ${thumb.crop.y}%` } : undefined} />
           </span>
         ))}
         {count > 0 && <span className={styles.badge}>{count}</span>}
@@ -92,7 +92,7 @@ export default function CartPage() {
         titleLight={empty ? 'cart is empty.' : 'cart.'}
         lead={
           empty
-            ? 'Nothing here yet — find a piece you love, or frame one of your own photos in any of six sizes.'
+            ? 'Nothing here yet — find a piece you love, or frame one of your own photos in any of seven sizes.'
             : 'Every frame is made to order after checkout. Check your pieces and sizes below, then head to checkout — it takes about a minute.'
         }
         actions={
@@ -129,7 +129,7 @@ export default function CartPage() {
               <ImageIcon size={34} />
             </span>
             <h2 className={styles.emptyTitle}>Your cart is empty</h2>
-            <p className={styles.emptyText}>Calligraphy, modern prints, pop culture and Heritage Pakistan — or your own photo, framed in any of six sizes.</p>
+            <p className={styles.emptyText}>Calligraphy, modern prints, pop culture and Heritage Pakistan — or your own photo, framed in any of seven sizes.</p>
             <div className={styles.emptyActions}>
               <Button to={ROUTES.shop}>Shop the collection</Button>
               <Button to={ROUTES.customFrames} variant="secondary">

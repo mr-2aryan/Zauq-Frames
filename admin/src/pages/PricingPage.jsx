@@ -9,7 +9,6 @@ import {
   CircularProgress,
   IconButton,
   InputAdornment,
-  Paper,
   Stack,
   Table,
   TableBody,
@@ -22,13 +21,14 @@ import {
   useMediaQuery,
 } from '@mui/material';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader, PageHeader, Section } from '../components/ui.jsx';
+import { Loader, PageHeader, SaveBar, Section } from '../components/ui.jsx';
+import { glass } from '../design/tokens.js';
 import { ApiError, api } from '../lib/api.js';
 import { money } from '../lib/format.js';
 import { useData, useUi } from '../lib/hooks.jsx';
 
 const MAX_SIZES = 12;
-const SHOWN_FIELDS = ['deliveryFee', 'finish', 'promotion.percentOff', 'promotion.label', 'sizes'];
+const SHOWN_FIELDS = ['deliveryFee', 'finish', 'boxFrameExtra', 'promotion.percentOff', 'promotion.label', 'sizes'];
 
 let rowKey = 0;
 const nextKey = () => {
@@ -39,6 +39,7 @@ const nextKey = () => {
 const toForm = (s) => ({
   deliveryFee: String(s?.deliveryFee ?? 0),
   finish: s?.finish ?? 'black',
+  boxFrameExtra: String(s?.boxFrameExtra ?? 800),
   promotion: { percentOff: String(s?.promotion?.percentOff ?? 0), label: s?.promotion?.label ?? '' },
   sizes: (s?.sizes ?? []).map((size) => ({
     key: nextKey(),
@@ -55,6 +56,7 @@ const num = (value) => (String(value).trim() === '' ? NaN : Number(value));
 const toBody = (f) => ({
   deliveryFee: num(f.deliveryFee),
   finish: f.finish,
+  boxFrameExtra: num(f.boxFrameExtra),
   promotion: { percentOff: num(f.promotion.percentOff), label: f.promotion.label },
   sizes: f.sizes.map(({ id, width, height, salePrice, description }) => ({ id: id.trim(), width: num(width), height: num(height), salePrice: num(salePrice), description })),
 });
@@ -258,15 +260,15 @@ function PricingForm({ settings }) {
       ),
       shown: shown ? (
         <Stack sx={{ lineHeight: 1.2 }}>
-          <Typography component="s" variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
+          <Typography component="s" variant="body2" color="textSecondary" sx={{ fontWeight: 600 }}>
             {money(shown)}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="textSecondary">
             then {money(Number(size.salePrice))}
           </Typography>
         </Stack>
       ) : (
-        <Typography variant="body2" color="text.disabled">
+        <Typography variant="body2" color="textDisabled">
           {promoOn ? '—' : 'No promotion'}
         </Typography>
       ),
@@ -311,8 +313,8 @@ function PricingForm({ settings }) {
         </Alert>
       )}
 
-      <Stack spacing={3}>
-        <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1fr 1fr' }, alignItems: 'start' }}>
+      <Stack spacing={2}>
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1fr 1fr' }, alignItems: 'start' }}>
           <Section title="Delivery and frame">
             <Stack spacing={2.5}>
               <TextField
@@ -329,10 +331,19 @@ function PricingForm({ settings }) {
                 value={form.finish}
                 onChange={(e) => setField('finish', e.target.value)}
                 error={Boolean(err('finish'))}
-                helperText={err('finish') || 'The frame colour customers are told about, e.g. “black”.'}
+                helperText={err('finish') || 'The colour of frames for shop pieces, e.g. “black”. For custom photos, customers choose black, dark brown or golden gloss.'}
                 slotProps={{ htmlInput: { maxLength: 40 } }}
               />
-              <Typography variant="caption" color="text.secondary">
+              <TextField
+                label="Box frame, extra"
+                type="number"
+                value={form.boxFrameExtra}
+                onChange={(e) => setField('boxFrameExtra', e.target.value)}
+                error={Boolean(err('boxFrameExtra'))}
+                helperText={err('boxFrameExtra') || 'Added when a customer picks a box frame for their photo (black, 12 × 16 in and larger).'}
+                slotProps={{ input: { startAdornment: <InputAdornment position="start">Rs</InputAdornment> }, htmlInput: { min: 0, max: 50000, step: 50, inputMode: 'numeric' } }}
+              />
+              <Typography variant="caption" color="textSecondary">
                 Prices are in Pakistani rupees (PKR).
               </Typography>
             </Stack>
@@ -370,10 +381,10 @@ function PricingForm({ settings }) {
             </Button>
           }
         >
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mb: 0.5 }}>
             “Customers pay” is the real price. With a promotion on, the struck-through price is calculated for you from it (price × 100 ÷ (100 − percent off)).
           </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
+          <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mb: 2 }}>
             Sizes are in inches, width × height. Avoid renaming a size customers may already have in their cart. Up to {MAX_SIZES} sizes.
           </Typography>
           {err('sizes') && (
@@ -387,7 +398,7 @@ function PricingForm({ settings }) {
               {form.sizes.map((size, index) => {
                 const f = sizeFields(size, index);
                 return (
-                  <Card key={size.key} sx={{ p: 1.5, bgcolor: 'rgba(255,255,255,.5)' }}>
+                  <Box key={size.key} sx={{ p: 1.5, ...glass.well, borderRadius: '18px' }}>
                     <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: '1fr 1fr' }}>
                       <Box sx={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                         <Box sx={{ flex: 1 }}>{f.id}</Box>
@@ -399,7 +410,7 @@ function PricingForm({ settings }) {
                       <Box sx={{ alignSelf: 'center' }}>{f.shown}</Box>
                       <Box sx={{ gridColumn: '1 / -1' }}>{f.description}</Box>
                     </Box>
-                  </Card>
+                  </Box>
                 );
               })}
             </Stack>
@@ -437,7 +448,7 @@ function PricingForm({ settings }) {
             </Box>
           )}
           {form.sizes.length === 0 && (
-            <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
+            <Typography color="textSecondary" sx={{ py: 3, textAlign: 'center' }}>
               No sizes. Add at least one.
             </Typography>
           )}
@@ -445,49 +456,23 @@ function PricingForm({ settings }) {
       </Stack>
 
       {/* Save bar, always in reach at the bottom of the screen */}
-      <Paper
-        elevation={0}
-        sx={{
-          position: 'sticky',
-          bottom: { xs: 8, sm: 16 },
-          zIndex: 5,
-          mt: 3,
-          px: { xs: 2, sm: 3 },
-          py: 1.5,
-          backgroundColor: 'rgba(255,255,255,.74)',
-          backdropFilter: 'blur(28px) saturate(165%)',
-          WebkitBackdropFilter: 'blur(28px) saturate(165%)',
-          border: '1px solid',
-          borderColor: dirty ? 'rgba(92,107,51,.55)' : 'rgba(255,255,255,.8)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,.75), 0 22px 44px -18px rgba(31,38,16,.32)',
-          transition: 'border-color 220ms cubic-bezier(.2,.8,.2,1)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 2,
-        }}
-      >
-        <Typography variant="body2" sx={{ fontWeight: 700, color: dirty ? 'text.primary' : 'text.secondary' }}>
-          {dirty ? 'You have unsaved changes' : 'These are the prices on the shop now'}
-        </Typography>
-        <Stack direction="row" spacing={1}>
-          {dirty && (
-            <Button
-              onClick={() => {
-                setForm(saved);
-                setErrors({});
-              }}
-              disabled={saving}
-              sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-            >
-              Undo changes
-            </Button>
-          )}
-          <Button variant="contained" startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <SaveOutlinedIcon />} onClick={save} disabled={saving || !dirty}>
-            {saving ? 'Saving…' : 'Save prices'}
+      <SaveBar dirty={dirty} note={dirty ? 'You have unsaved changes' : 'These are the prices on the shop now'}>
+        {dirty && (
+          <Button
+            onClick={() => {
+              setForm(saved);
+              setErrors({});
+            }}
+            disabled={saving}
+            sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+          >
+            Undo changes
           </Button>
-        </Stack>
-      </Paper>
+        )}
+        <Button variant="contained" startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <SaveOutlinedIcon />} onClick={save} disabled={saving || !dirty}>
+          {saving ? 'Saving…' : 'Save prices'}
+        </Button>
+      </SaveBar>
     </>
   );
 }

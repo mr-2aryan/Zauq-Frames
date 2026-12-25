@@ -1,19 +1,16 @@
 import AddIcon from '@mui/icons-material/Add';
-import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import KeyboardReturnIcon from '@mui/icons-material/KeyboardReturn';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
-import SearchIcon from '@mui/icons-material/Search';
 import { Box, ButtonBase, Dialog, InputBase, Stack, Typography } from '@mui/material';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { color, font, motion, radius } from '../design/tokens.js';
 import { api } from '../lib/api.js';
 import { NAV_ITEMS } from '../nav.js';
+import { LockIcon, OrdersIcon, ProductsIcon, SearchIcon } from './icons.jsx';
 
 const EXTRA = [
   { path: '/products/new', label: 'Add a product', group: 'Actions', icon: AddIcon, keywords: 'new create piece' },
-  { path: '/account', label: 'Change password', group: 'Actions', icon: LockOutlinedIcon, keywords: 'account password security' },
+  { path: '/account', label: 'Change password', group: 'Actions', icon: LockIcon, keywords: 'account password security' },
 ];
 
 const matches = (text, q) => text.toLowerCase().includes(q);
@@ -47,9 +44,9 @@ export function CommandPalette({ open, onClose }) {
     const items = pages.map((item) => ({ key: item.path, label: item.label, hint: item.group, icon: item.icon, go: item.path }));
     if (term) {
       for (const p of (products ?? []).filter((p) => matches(`${p.name} ${p.slug} ${p.collectionName ?? ''}`, term)).slice(0, 6)) {
-        items.push({ key: `p-${p.id}`, label: p.name, hint: p.collectionName ?? 'Product', icon: Inventory2OutlinedIcon, go: `/products/${p.id}`, image: p.cardImage || p.images?.[0] });
+        items.push({ key: `p-${p.id}`, label: p.name, hint: p.collectionName ?? 'Product', icon: ProductsIcon, go: `/products/${p.id}`, image: p.cardImage || p.images?.[0] });
       }
-      items.push({ key: 'orders', label: `Orders matching “${q.trim()}”`, hint: 'Order no., name, phone or city', icon: ReceiptLongOutlinedIcon, go: `/orders?q=${encodeURIComponent(q.trim())}` });
+      items.push({ key: 'orders', label: `Orders matching “${q.trim()}”`, hint: 'Order no., name, phone or city', icon: OrdersIcon, go: `/orders?q=${encodeURIComponent(q.trim())}` });
     }
     return items;
   }, [q, products]);
@@ -84,7 +81,7 @@ export function CommandPalette({ open, onClose }) {
       fullWidth
       maxWidth={false}
       sx={{ '& .MuiDialog-container': { alignItems: 'flex-start' } }}
-      slotProps={{ paper: { sx: { width: 620, maxWidth: 'calc(100% - 24px)', mt: { xs: 2, sm: '12vh' }, mx: 1.5, overflow: 'hidden' } } }}
+      slotProps={{ paper: { sx: { width: 640, maxWidth: 'calc(100% - 24px)', mt: { xs: 2, sm: '12vh' }, mx: 1.5, overflow: 'hidden' } } }}
     >
       <Stack direction="row" spacing={1.25} sx={{ px: 2.25, height: 60, alignItems: 'center', borderBottom: `1px solid ${color.line}` }}>
         <SearchIcon sx={{ color: 'text.secondary' }} />
@@ -96,15 +93,15 @@ export function CommandPalette({ open, onClose }) {
           onKeyDown={onKeyDown}
           placeholder="Search pages, products, orders…"
           inputProps={{ 'aria-label': 'Search', role: 'combobox', 'aria-expanded': true, 'aria-controls': 'command-results' }}
-          sx={{ fontSize: 17, fontWeight: 600 }}
+          sx={{ fontSize: 18, fontWeight: 500 }}
         />
-        <Box component="kbd" sx={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, px: 0.75, py: 0.25, borderRadius: 1, border: `1px solid ${color.lineStrong}`, color: 'text.secondary' }}>
+        <Box component="kbd" sx={{ fontFamily: font.body, fontSize: 11.5, fontWeight: 600, px: 1, py: 0.25, borderRadius: '99px', bgcolor: 'var(--kbd)', boxShadow: 'var(--kbd-ring)', color: 'text.secondary' }}>
           Esc
         </Box>
       </Stack>
       <Box ref={listRef} id="command-results" role="listbox" sx={{ maxHeight: '52vh', overflowY: 'auto', p: 1 }}>
         {results.length === 0 && (
-          <Typography color="text.secondary" sx={{ p: 3, textAlign: 'center' }}>
+          <Typography color="textSecondary" sx={{ p: 3, textAlign: 'center' }}>
             Nothing matches “{q}”.
           </Typography>
         )}
@@ -128,21 +125,21 @@ export function CommandPalette({ open, onClose }) {
                 borderRadius: `${radius.sm}px`,
                 textAlign: 'left',
                 transition: `background-color ${motion.fast} ${motion.ease}`,
-                bgcolor: selected ? 'rgba(62,74,31,.09)' : 'transparent',
+                bgcolor: selected ? color.pick : 'transparent',
               }}
             >
               {item.image ? (
-                <Box component="img" src={item.image} alt="" sx={{ width: 32, height: 40, objectFit: 'cover', borderRadius: '3px', border: '2px solid #17190f', flex: 'none' }} />
+                <Box component="img" src={item.image} alt="" sx={{ width: 32, height: 40, objectFit: 'cover', borderRadius: '3px', border: `2px solid ${color.frame}`, flex: 'none' }} />
               ) : (
-                <Box sx={{ width: 32, height: 32, borderRadius: `${radius.xs}px`, display: 'grid', placeItems: 'center', bgcolor: selected ? color.olive700 : 'rgba(255,255,255,.7)', color: selected ? '#fff' : 'text.secondary', border: `1px solid ${color.line}`, flex: 'none', transition: `all ${motion.fast} ${motion.ease}` }}>
+                <Box sx={{ width: 32, height: 32, borderRadius: `${radius.xs}px`, display: 'grid', placeItems: 'center', background: selected ? 'var(--olive-fill)' : color.tile, color: selected ? '#fff' : 'text.secondary', boxShadow: selected ? 'none' : `inset 0 0 0 1px ${color.line}`, flex: 'none', transition: `all ${motion.fast} ${motion.ease}` }}>
                   <Icon sx={{ fontSize: 18 }} />
                 </Box>
               )}
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography noWrap sx={{ fontWeight: 700, fontSize: 14.5 }}>
+                <Typography noWrap sx={{ fontWeight: 600, fontSize: 14.5 }}>
                   {item.label}
                 </Typography>
-                <Typography noWrap variant="caption" color="text.secondary">
+                <Typography noWrap variant="caption" color="textSecondary">
                   {item.hint}
                 </Typography>
               </Box>

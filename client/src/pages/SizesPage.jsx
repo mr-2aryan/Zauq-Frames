@@ -22,7 +22,7 @@ export default function SizesPage() {
   const price = (size) => formatPrice(size.salePrice, catalog.currency);
 
   const faqs = [
-    { question: 'Does every piece come in every size?', answer: `Yes. Every artwork in the shop — and every custom photo frame — comes in all ${sizes.length || 'six'} sizes.` },
+    { question: 'Does every piece come in every size?', answer: `Yes. Every artwork in the shop — and every custom photo frame — comes in all ${sizes.length || 'seven'} sizes.` },
     {
       question: 'Is the price the same for every design?',
       answer: 'Yes. The price depends only on the size you choose, so a calligraphy piece, a modern print and your own photo cost the same in the same size.',
@@ -50,12 +50,12 @@ export default function SizesPage() {
         kicker="Frame sizes"
         title={
           <>
-            Six sizes,
+            Seven sizes,
             <br />
           </>
         }
         titleLight="one for every wall."
-        lead="Every piece in the shop — and every custom photo frame — comes in all six sizes, from a desk-sized 8 × 10 in to a 36 × 48 in centrepiece. Here’s how they compare, and how to choose."
+        lead="Every piece in the shop — and every custom photo frame — comes in all seven sizes, from a desk-sized 6 × 8 in to a 36 × 48 in centrepiece. Here’s how they compare, and how to choose."
         actions={
           <>
             <Button to={ROUTES.shop}>Shop all frames</Button>
@@ -74,7 +74,7 @@ export default function SizesPage() {
         </InfoSection>
       ) : (
         <>
-          <InfoSection kicker="At a glance" title="All six sizes and prices" lead={`One price list for every design. ${catalog.promotion.percentOff > 0 ? `Prices include ${catalog.promotion.label.toLowerCase()}.` : ''}`}>
+          <InfoSection kicker="At a glance" title="All seven sizes and prices" lead={`One price list for every design. ${catalog.promotion.percentOff > 0 ? `Prices include ${catalog.promotion.label.toLowerCase()}.` : ''}`}>
             <div className={styles.tableWrap} data-reveal="fade-up">
               <table className={styles.table}>
                 <thead>
@@ -136,7 +136,7 @@ export default function SizesPage() {
                 { Icon: UserIcon, title: 'Bedroom', text: 'Above the bed, a pair of 16 × 20 or 18 × 24 in frames; beside it, a 12 × 16 in on the bedside wall.' },
                 { Icon: OfficeIcon, title: 'Office & reception', text: 'An 18 × 24, 24 × 36 or 36 × 48 in piece holds its own on a large wall — and reads from across the room.' },
                 { Icon: RulerIcon, title: 'Hallway & stairs', text: 'Narrow walls suit 12 × 16 in frames, or a run of 8 × 10 in pieces climbing with the stairs.' },
-                { Icon: BagIcon, title: 'Desks & shelves', text: 'The 8 × 10 in size leans on a shelf or sits on a desk without taking over.' },
+                { Icon: BagIcon, title: 'Desks & shelves', text: 'The 6 × 8 and 8 × 10 in sizes lean on a shelf or sit on a desk without taking over.' },
                 { Icon: ImageIcon, title: 'Gallery walls', text: 'Mix sizes around one larger anchor — say a 24 × 36 in in the middle with 8 × 10 to 18 × 24 in pieces around it.' },
               ]}
             />
@@ -177,7 +177,7 @@ export default function SizesPage() {
 
       <CtaBand
         title="Found your size?"
-        text="Every piece comes in all six — choose one in the shop, or frame your own photo."
+        text="Every piece comes in all seven — choose one in the shop, or frame your own photo."
         actions={
           <>
             <Button to={ROUTES.shop} variant="light">

@@ -20,11 +20,14 @@ const toQuery = (params) => {
   return text ? `?${text}` : '';
 };
 
+/** The API address of a product list. */
+export const productsPath = (params) => `/products${toQuery(params)}`;
+
 /**
  * @param {{ collection?: string, q?: string, sort?: string, featured?: boolean, limit?: number, page?: number }} params
  * @returns {Promise<{ items: ProductSummary[], total: number }>}
  */
-export const listProducts = (params = {}, { signal } = {}) => apiRequest(`/products${toQuery(params)}`, { signal });
+export const listProducts = (params = {}, { signal } = {}) => apiRequest(productsPath(params), { signal });
 
 /** @returns {Promise<Product>} */
 export const getProduct = (slug, { signal } = {}) => apiRequest(`/products/${encodeURIComponent(slug)}`, { signal });

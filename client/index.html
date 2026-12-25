@@ -5,15 +5,137 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#3e4a1f" />
     <meta name="google-site-verification" content="ShakSbRTaJLV-9MS834cVQn2OVfoTprCJF4RUW94vAc" />
+    <meta name="google-site-verification" content="7yNy_J8eeTcWoNYfhh1R2ovxpxxljrp10wULLKyiL-8" />
     <meta name="description" content="Framed wall art and custom photo frames, made to order in Rawalpindi and delivered across Pakistan." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Urbanist:wght@400;500;600;700;800;900&display=swap" />
+    <link rel="preload" href="/src/assets/fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/zauq-logo.woff2" as="font" type="font/woff2" crossorigin />
     <title>Zauq Frames</title>
+    <!-- The site's fonts, and the look of the first view: the plain page the server sends
+         (server/src/modules/seo/seo.js), shown at once and replaced when the shop starts.
+         It copies the header, home hero and page tops, so the change is hardly seen. -->
+    <style>
+      @font-face {
+        font-family: 'Urbanist';
+        font-weight: 400 900;
+        font-display: swap;
+        src: url('/src/assets/fonts/urbanist.woff2') format('woff2');
+      }
+      /* Until Urbanist is in: Arial, stretched to the same width and height, so lines don't move. */
+      @font-face {
+        font-family: 'Urbanist Fallback';
+        src: local('Arial'), local('Roboto');
+        size-adjust: 97%;
+        ascent-override: 98%;
+        descent-override: 26%;
+        line-gap-override: 0%;
+      }
+      /* Only the letters the wordmark needs. */
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        font-weight: 600 800;
+        font-display: swap;
+        src: url('/src/assets/fonts/zauq-logo.woff2') format('woff2');
+      }
+      body { margin: 0; }
+      .seo-shell { --h: 77px; --top: 38px; font: 16px/1.6 'Urbanist', 'Urbanist Fallback', system-ui, sans-serif; color: #1c1f17; background: #fff; -webkit-font-smoothing: antialiased; }
+      .seo-shell, .seo-shell * { box-sizing: border-box; }
+      .seo-shell a { color: #3e4a1f; }
+      .seo-shell p, .seo-shell h1, .seo-shell h2, .seo-shell dl, .seo-shell dd { margin: 0; }
+      .s-in { width: 100%; max-width: 1344px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 48px); }
+      .s-top { display: grid; place-content: center; grid-auto-flow: column; gap: 8px; min-height: var(--top); background: #1f2510; color: #f2f4ea; font-size: 13px; font-weight: 600; text-align: center; }
+      .seo-shell > header { position: relative; border-bottom: 1px solid #ecebe4; background: #fff; }
+      .seo-shell > header .s-in { display: flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 76px; }
+      .seo-shell > header nav { display: flex; align-items: center; gap: 28px; }
+      .seo-shell > header nav a { font-size: 15px; font-weight: 600; color: #1c1f17; text-decoration: none; white-space: nowrap; }
+      .seo-shell > header nav .s-custom { padding: 6px 16px; border-radius: 99px; background: #eef1e2; color: #3e4a1f; }
+      .s-logo { display: inline-flex; flex-direction: column; align-items: center; font-family: 'Bricolage Grotesque', 'Urbanist', sans-serif; line-height: 1; white-space: nowrap; text-decoration: none; }
+      .seo-shell .s-logo { color: #1c1f17; }
+      .s-logo b { margin-right: -0.14em; font-size: 32px; font-weight: 800; line-height: 0.9; letter-spacing: 0.14em; }
+      .s-logo span { margin: 4.5px -0.42em 0 0; font-size: 6.56px; font-weight: 600; letter-spacing: 0.42em; }
+      .s-end { display: flex; align-items: center; gap: 6px; }
+      .seo-shell .s-cart { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 48px; padding: 0 20px 0 16px; border-radius: 99px; background: #3e4a1f; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
+      .s-menu { display: none; place-items: center; width: 44px; height: 44px; margin-right: -8px; border-radius: 14px; background: #eef1e2; }
+      /* A thin moving line under the header: the page is still coming in. */
+      .s-load { position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; overflow: hidden; }
+      .s-load::before { content: ''; position: absolute; inset: 0; background: #3e4a1f; animation: s-load 1.4s ease-in-out infinite; }
+      @keyframes s-load { from { transform: translateX(-100%) scaleX(0.4); } to { transform: translateX(100%) scaleX(0.4); } }
+      .s-band { background: #eef1e2; }
+      .s-band .s-in { padding-block: clamp(44px, 6.5vw, 88px); }
+      .s-band h1 { max-width: 760px; font-size: clamp(36px, 5vw, 68px); font-weight: 800; line-height: 1; letter-spacing: -0.045em; }
+      .s-band p { max-width: 600px; margin-top: 20px; font-size: 18px; color: #4a4e40; }
+      .s-body { padding-block: clamp(40px, 6vw, 72px); }
+      .s-body h1, .s-body h2, .s-product h1, .s-product h2 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+      .s-body h2:not(:first-child), .s-product h2 { margin-top: 40px; }
+      .s-body p, .s-body ul, .s-product p { max-width: 720px; margin: 12px 0 0; color: #4a4e40; }
+      .s-body ul { padding-left: 18px; }
+      .s-body li + li { margin-top: 8px; }
+      .seo-shell table { margin-top: 14px; border-collapse: collapse; }
+      .seo-shell th, .seo-shell td { padding: 8px 28px 8px 0; border-bottom: 1px solid #ecebe4; text-align: left; }
+      .s-product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(28px, 5vw, 72px); padding-block: 28px 56px; }
+      .s-product nav { grid-column: 1 / -1; font-size: 14px; }
+      .s-product img { width: 100%; aspect-ratio: 4 / 5; border-radius: 22px; background: #f4f3ee; object-fit: cover; }
+      .seo-shell > footer { padding-block: 40px; background: #1f2510; color: #c7cdb4; font-size: 14px; }
+      .seo-shell > footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
+      .seo-shell > footer a { color: #f2f4ea; }
+      /* The home page's opening. */
+      .s-hero { --sh: max(540px, calc(100svh - var(--h) - var(--top))); position: relative; height: var(--sh); overflow: hidden; background: #dde6c6; }
+      .s-hero > .s-in { position: relative; display: grid; align-items: center; height: 100%; }
+      .s-copy { max-width: min(600px, 44%); }
+      .s-copy h1 { font-size: 13px; font-weight: 700; line-height: 1.15; letter-spacing: 0.16em; text-transform: uppercase; color: #3e4a1f; }
+      .seo-shell .s-display { margin-top: 16px; font-size: clamp(44px, 5.2vw, 80px); font-weight: 800; line-height: 0.98; letter-spacing: -0.045em; }
+      .s-display span { font-weight: 400; color: #3e4a1f; }
+      .seo-shell .s-lead { max-width: 470px; margin-top: 18px; font-size: 17px; color: #4a4e40; }
+      .seo-shell dl { display: inline-grid; grid-auto-flow: column; margin-top: 22px; border-radius: 18px; background: rgba(255, 255, 255, 0.5); }
+      .seo-shell dl div { display: flex; flex-direction: column; gap: 6px; min-width: 104px; padding: 14px clamp(14px, 1.7vw, 26px); }
+      .seo-shell dl div + div { border-left: 1px solid rgba(28, 31, 23, 0.1); }
+      .seo-shell dd { order: -1; font-size: clamp(24px, 2.2vw, 32px); font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .seo-shell dt { font-size: 11.5px; font-weight: 700; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: #4a4e40; }
+      .s-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; margin-top: 24px; }
+      .seo-shell .s-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 30px; border: 1px solid transparent; border-radius: 99px; background: #3e4a1f; color: #fff; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+      .seo-shell .s-now { display: inline-flex; align-items: center; gap: 12px; padding: 7px 16px 7px 8px; border-radius: 16px; background: rgba(255, 255, 255, 0.5); color: #1c1f17; text-decoration: none; }
+      .s-now img { box-sizing: content-box; border: 2px solid #17190f; object-fit: cover; }
+      .s-now > span { display: flex; flex-direction: column; gap: 2px; padding-right: 30px; line-height: 1.2; }
+      .s-now small { font-size: 10.5px; font-weight: 800; line-height: 1.6; letter-spacing: 0.1em; text-transform: uppercase; color: #3e4a1f; }
+      .s-now strong { font-size: 15px; font-weight: 800; }
+      .s-now em { font-size: 12.5px; font-style: normal; color: #4a4e40; }
+      .s-rings { position: absolute; left: 71%; top: 52%; width: min(130vh, 110vw); aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 44px, rgba(255, 255, 255, 0.26) 44px 46px); -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 68%); mask-image: radial-gradient(circle, #000 18%, transparent 68%); transform: translate(-50%, -50%); }
+      .s-word { position: absolute; left: 71%; top: 19%; font-size: clamp(72px, 11vw, 210px); font-weight: 800; line-height: 1; letter-spacing: -0.05em; color: rgba(255, 255, 255, 0.62); transform: translate(-50%, -50%); }
+      .s-stage { position: absolute; left: 71%; top: 52%; }
+      .s-poster { position: absolute; display: block; width: auto; max-width: none; height: calc(var(--sh) * 0.5); aspect-ratio: 3 / 4; border: clamp(3px, 0.45vw, 6px) solid #17190f; background: #c9d2ae; box-shadow: 0 30px 50px rgba(28, 31, 23, 0.25); object-fit: cover; transform: translate(-50%, -50%); }
+      @media (max-width: 1080px) {
+        .seo-shell { --h: 65px; }
+        .seo-shell > header .s-in { min-height: 64px; }
+        .seo-shell > header nav, .s-cart span { display: none; }
+        .seo-shell .s-cart { width: 46px; min-height: 46px; padding: 0; }
+        .s-menu { display: grid; }
+      }
+      @media (max-width: 860px) {
+        .s-hero { display: flex; flex-direction: column; }
+        .s-hero > .s-in { display: block; height: auto; }
+        .s-copy { max-width: none; padding-top: 18px; text-align: center; }
+        .s-copy h1 { font-size: 11px; letter-spacing: 0.12em; }
+        .seo-shell .s-display { margin-top: 8px; font-size: clamp(36px, 10.5vw, 60px); }
+        .seo-shell .s-lead, .seo-shell .s-now { display: none; }
+        .seo-shell dl { display: grid; grid-auto-columns: minmax(0, 1fr); max-width: 440px; margin: 12px auto 0; border-radius: 14px; }
+        .seo-shell dl div { align-items: center; gap: 4px; min-width: 0; padding: 9px 6px; }
+        .seo-shell dd { font-size: 20px; }
+        .seo-shell dt { font-size: 9.5px; letter-spacing: 0.06em; }
+        .s-actions { justify-content: center; margin-top: 14px; }
+        .s-word { left: 50%; top: 87.5%; font-size: 25vw; }
+        .s-rings { left: 50%; top: 63%; }
+        .s-stage { position: static; flex: 1; display: grid; place-items: center; min-height: 0; margin: 12px 0 118px; container-type: size; }
+        .s-poster { position: relative; height: min(62cqh, 67cqw); transform: none; }
+        .s-product { grid-template-columns: minmax(0, 1fr); }
+      }
+      @media (max-width: 640px) { .s-top span { display: none; } }
+      @media (max-width: 600px) { .s-band p { font-size: 16px; } }
+      @media (prefers-reduced-motion: reduce) { .s-load::before { animation: none; transform: scaleX(0.4); } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <!--page-->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

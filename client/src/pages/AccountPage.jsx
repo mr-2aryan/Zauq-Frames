@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { PageHero } from '@/components/common';
 import { AccountPeek } from '@/components/illustrations';
 import { BagIcon, ChevronDownIcon, ClockIcon, TruckIcon } from '@/components/icons';
-import { Button, Container } from '@/components/ui';
+import { Button, Container, Img } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { useAuth } from '@/context/auth/useAuth';
@@ -13,7 +13,7 @@ import { resolveAssetUrl } from '@/services/apiClient';
 import { changePassword, getMyOrders, updateProfile } from '@/services/authApi';
 import forms from '@/styles/forms.module.css';
 import { cn } from '@/utils/cn';
-import { formatOrientation, matSuffix } from '@/utils/frames';
+import { finishSuffix, formatOrientation, matSuffix } from '@/utils/frames';
 import { formatPrice } from '@/utils/formatPrice';
 import styles from './AccountPage.module.css';
 
@@ -297,7 +297,7 @@ function Orders({ state }) {
             <button type="button" className={styles.orderHead} aria-expanded={expanded} onClick={() => setOpen(expanded ? null : order.id)}>
               <span className={styles.thumbs} aria-hidden="true">
                 {order.items.slice(0, 3).map((item, index) => (
-                  <img key={index} src={item.image ?? resolveAssetUrl(item.photoUrl)} alt="" />
+                  <Img key={index} src={item.image ?? resolveAssetUrl(item.photoUrl)} sizes="100px" alt="" />
                 ))}
               </span>
               <span className={styles.orderText}>
@@ -319,10 +319,11 @@ function Orders({ state }) {
                   <ul className={styles.lines}>
                     {order.items.map((item, index) => (
                       <li key={index}>
-                        <img src={item.image ?? resolveAssetUrl(item.photoUrl)} alt="" />
+                        <Img src={item.image ?? resolveAssetUrl(item.photoUrl)} sizes="100px" alt="" />
                         <span>
                           <strong>{item.name}</strong>
                           {item.label} · {formatOrientation(item.orientation)}
+                          {finishSuffix(item.finish, item.style)}
                           {matSuffix(item.mat)} · × {item.quantity}
                         </span>
                         <span>{formatPrice(item.lineTotal, order.currency)}</span>

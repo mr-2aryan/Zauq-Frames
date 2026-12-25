@@ -1,10 +1,10 @@
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import { Avatar, Box, Button, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useAuth } from '../auth.jsx';
-import { PageHeader, Section } from '../components/ui.jsx';
+import { PageHeader, Person, Section } from '../components/ui.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { useUi } from '../lib/hooks.jsx';
 
@@ -68,15 +68,15 @@ export default function AccountPage() {
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1.4fr)' }, gap: 3, alignItems: 'start' }}>
         <Section title="Signed in as">
           <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-            <Avatar sx={{ width: 48, height: 48, bgcolor: 'secondary.main', fontWeight: 800 }}>{admin?.name?.[0]?.toUpperCase() ?? 'A'}</Avatar>
+            <Person name={admin?.name} size={48} />
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontWeight: 800 }}>{admin?.name}</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-all' }}>
+              <Typography sx={{ fontWeight: 600 }}>{admin?.name}</Typography>
+              <Typography variant="body2" color="textSecondary" sx={{ wordBreak: 'break-all' }}>
                 {admin?.email}
               </Typography>
             </Box>
           </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
             For safety, you are signed out after an hour with no activity.
           </Typography>
         </Section>
@@ -117,7 +117,7 @@ export default function AccountPage() {
               required
             />
             <Box>
-              <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
                 Your new password must:
               </Typography>
               <Box component="ul" sx={{ m: 0, pl: 2.5, color: 'text.secondary', typography: 'body2' }}>
@@ -125,7 +125,7 @@ export default function AccountPage() {
                 <li>not be a common password, like &quot;password&quot; or &quot;zauqframes&quot;</li>
                 <li>not contain your email address</li>
               </Box>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
                 Changing it signs you out on every other phone and computer. You stay signed in here.
               </Typography>
             </Box>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Img } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import { blogPostPath, formatPostDate } from '../../blog.js';
 import styles from './PostCard.module.css';
@@ -13,7 +14,7 @@ export function PostCard({ post, featured = false }) {
   return (
     <Link to={blogPostPath(post.slug)} className={cn(styles.card, featured && styles.featured)}>
       <span className={styles.media}>
-        <img src={post.cover} alt="" loading={featured ? 'eager' : 'lazy'} className={styles.image} />
+        <Img src={post.cover} sizes={featured ? '(max-width: 860px) 100vw, 685px' : '(max-width: 640px) 100vw, 400px'} alt="" loading={featured ? 'eager' : 'lazy'} className={styles.image} />
         <span className={styles.category}>{post.category}</span>
       </span>
       <span className={styles.body}>

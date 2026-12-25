@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRightIcon, FacebookIcon, InstagramIcon, MailIcon, WhatsAppIcon } from '@/components/icons';
-import { Breadcrumbs, Container } from '@/components/ui';
+import { Breadcrumbs, Container, Img } from '@/components/ui';
 import { ROUTES } from '@/config/routes';
 import { SITE } from '@/config/site';
 import { ContactForm } from '@/features/contact/components/ContactForm/ContactForm.jsx';
@@ -88,8 +88,10 @@ export default function ContactPage() {
 
         {/* The photo fills the right half; the pins share its square, so they stay on the frames however it's cropped. */}
         <div className={styles.media}>
-          <img
+          <Img
             src="/images/contact/contact-hero.jpg"
+            sizes="(max-width: 860px) 100vw, 50vw"
+            loading="eager"
             alt="A gallery wall of seven framed photographs above a grey sofa"
             className={styles.photo}
             onError={(event) => {

@@ -27,26 +27,17 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
-import { EmptyState, Loader, PageHeader, StatusChip } from '../components/ui.jsx';
+import { EmptyState, Loader, PageHeader, StatusChip, TabLabel } from '../components/ui.jsx';
 import { download } from '../lib/api.js';
 import { date, money, whatsapp } from '../lib/format.js';
 import { useData, useDebounced } from '../lib/hooks.jsx';
-
-function TabLabel({ label, count }) {
-  return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-      <span>{label}</span>
-      {count != null && <Chip size="small" label={count} sx={{ height: 20, fontSize: 12 }} />}
-    </Stack>
-  );
-}
 
 /** A phone number that opens a WhatsApp chat. */
 function PhoneLink({ phone }) {
   if (!phone) return '—';
   return (
     <MuiLink href={whatsapp(phone)} target="_blank" rel="noopener noreferrer" underline="hover" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, whiteSpace: 'nowrap', fontWeight: 600 }}>
-      <WhatsAppIcon sx={{ fontSize: 16, color: '#25a244' }} />
+      <WhatsAppIcon sx={{ fontSize: 16, color: 'success.main' }} />
       {phone}
     </MuiLink>
   );
@@ -76,7 +67,7 @@ function BuyersTable({ buyers, searching }) {
         <TableBody>
           {buyers.map((b) => (
             <TableRow key={b.phone} hover>
-              <TableCell sx={{ fontWeight: 700 }}>{b.name}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{b.name}</TableCell>
               <TableCell>
                 <PhoneLink phone={b.phone} />
               </TableCell>
@@ -91,13 +82,13 @@ function BuyersTable({ buyers, searching }) {
               </TableCell>
               <TableCell>{b.city || '—'}</TableCell>
               <TableCell sx={num}>{b.orders}</TableCell>
-              <TableCell sx={{ ...num, fontWeight: 700 }}>{money(b.spent)}</TableCell>
+              <TableCell sx={{ ...num, fontWeight: 600 }}>{money(b.spent)}</TableCell>
               <TableCell sx={{ whiteSpace: 'nowrap' }}>{date(b.lastOrderAt)}</TableCell>
               <TableCell>
                 {b.hasAccount ? (
                   <Chip size="small" color="success" variant="outlined" label="Has account" />
                 ) : (
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" color="textSecondary">
                     Guest
                   </Typography>
                 )}
@@ -140,7 +131,7 @@ function AccountsTable({ accounts, searching, onOpen }) {
                     e.stopPropagation();
                     onOpen(a.id);
                   }}
-                  sx={{ fontWeight: 700, textAlign: 'left' }}
+                  sx={{ fontWeight: 600, textAlign: 'left' }}
                 >
                   {a.name}
                 </MuiLink>
@@ -151,7 +142,7 @@ function AccountsTable({ accounts, searching, onOpen }) {
               </TableCell>
               <TableCell>{a.city || '—'}</TableCell>
               <TableCell sx={num}>{a.orders}</TableCell>
-              <TableCell sx={{ ...num, fontWeight: 700 }}>{money(a.spent)}</TableCell>
+              <TableCell sx={{ ...num, fontWeight: 600 }}>{money(a.spent)}</TableCell>
               <TableCell sx={{ whiteSpace: 'nowrap' }}>{date(a.createdAt)}</TableCell>
             </TableRow>
           ))}
@@ -164,7 +155,7 @@ function AccountsTable({ accounts, searching, onOpen }) {
 function Detail({ label, children }) {
   return (
     <Box>
-      <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+      <Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
         {label}
       </Typography>
       <Typography component="div" sx={{ wordBreak: 'break-word' }}>
@@ -194,7 +185,7 @@ function CustomerDetails({ id }) {
               Orders ({orders.length})
             </Typography>
             {orders.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 No orders placed with this account yet.
               </Typography>
             ) : (
@@ -212,7 +203,7 @@ function CustomerDetails({ id }) {
                     {orders.map((o) => (
                       <TableRow key={o.id} hover>
                         <TableCell>
-                          <MuiLink component={RouterLink} to={`/orders/${encodeURIComponent(o.id)}`} underline="hover" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                          <MuiLink component={RouterLink} to={`/orders/${encodeURIComponent(o.id)}`} underline="hover" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
                             {o.id}
                           </MuiLink>
                         </TableCell>
@@ -220,7 +211,7 @@ function CustomerDetails({ id }) {
                         <TableCell>
                           <StatusChip status={o.status} />
                         </TableCell>
-                        <TableCell sx={{ ...num, fontWeight: 700 }}>{money(o.total)}</TableCell>
+                        <TableCell sx={{ ...num, fontWeight: 600 }}>{money(o.total)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -259,7 +250,7 @@ export default function CustomersPage() {
       />
 
       <Card>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider', px: { xs: 1, sm: 2 } }}>
+        <Box sx={{ p: { xs: 1.75, sm: 2 }, pb: { xs: 0, sm: 0 } }}>
           <Tabs value={tab} onChange={(_e, value) => setTab(value)} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile>
             <Tab value="buyers" label={<TabLabel label="Buyers" count={query.data?.buyers.length} />} />
             <Tab value="accounts" label={<TabLabel label="Accounts" count={query.data?.accounts.length} />} />
@@ -267,7 +258,7 @@ export default function CustomersPage() {
         </Box>
         <Box sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               {tab === 'buyers'
                 ? 'Everyone who has placed an order, with or without an account. Orders with the same phone number are counted as one buyer. Cancelled orders are not counted.'
                 : 'People who signed up for an account in the shop. Click a name to see their details and orders.'}
@@ -302,7 +293,7 @@ export default function CustomersPage() {
       </Card>
 
       <Dialog open={dialog.open} onClose={closeAccount} fullWidth maxWidth="sm" fullScreen={phone}>
-        <DialogTitle sx={{ fontWeight: 800 }}>Customer account</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>Customer account</DialogTitle>
         <DialogContent dividers>{dialog.id && <CustomerDetails key={dialog.n} id={dialog.id} />}</DialogContent>
         <DialogActions sx={{ px: 3, py: 1.5 }}>
           <Button onClick={closeAccount}>Close</Button>
